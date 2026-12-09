@@ -528,7 +528,7 @@ const extNodes=w=>{const g=new Map();linkedIn(w).filter(x=>!linkUnder(w,x)).forE
 const rootKids=w=>[...paroKids(w,''),...extNodes(w)];
 const grpW=xs=>{const g=new Map();xs.forEach(x=>{if(!g.has(x.worldId))g.set(x.worldId,[]);g.get(x.worldId).push(x)});return g};
 function remoteNodes(wid,cs,seen,under){const rw=W(wid);if(!rw)return [];const ids=new Set(cs.map(c=>c.id)),rel=new Set();
- rw.paros.forEach(p=>{if(cs.some(c=>c.paros.some(v=>v.paroId===p.id))){rel.add(p.id);paroAnc(rw,p).forEach(a=>rel.add(a.id))}});
+ rw.paros.forEach(p=>{if(cs.some(c=>c.paros.some(v=>v.paroId===p.id&&!(v.paroOf&&C(v.paroOf))))){rel.add(p.id);paroAnc(rw,p).forEach(a=>rel.add(a.id))}});
  const out=paroKids(rw,under).filter(p=>rel.has(p.id)).map(p=>({id:'~'+wid+p.id,rb:true,wid,pid:p.id,name:p.name,desc:p.desc,cs,seen}));
  const ch=links().filter(x=>ids.has(x.paroOf)&&!ids.has(x.id)&&!seen.has(x.worldId)&&(!uW(x)||uW(x)===wid)&&((x.paroUnder&&rel.has(x.paroUnder))?x.paroUnder:'')===under);
  return out.concat([...grpW(ch)].filter(([k])=>W(k)).map(([k,xs])=>({id:'@'+k,ext:true,wid:k,name:W(k).name,cs:xs,seen:new Set([...seen,k])})))}
@@ -536,7 +536,7 @@ function kidsOf(w,p){if(!p)return rootKids(w);if(p.ext)return remoteNodes(p.wid,
  let extra=[];grpW(linkedIn(w).filter(x=>linkUnder(w,x)===p.id)).forEach((xs,k)=>{extra=extra.concat(remoteNodes(k,xs,new Set([w.id,k]),''))});
  return paroKids(w,p.id).concat(extra)}
 function linksDeep(cid){const out=[],seen=new Set([cid]),q=[cid],all=links();while(q.length){const id=q.shift();all.forEach(x=>{if(x.paroOf===id&&!seen.has(x.id)&&x.cid!==cid){seen.add(x.id);out.push(x);if(!x._v)q.push(x.id)}})}return out}
-const extHtml=(n,st)=>n.p.rb?(()=>{const p=n.p,rw=W(p.wid),vs=p.cs.filter(c=>c.paros.some(v=>v.paroId===p.pid));return `<a class="pn ext" href="#p-${p.wid}-${p.pid}" ${st} title="${esc(p.desc||'')}"><b><span class="nm">${esc(p.name)}</span><span class="lki">${ic('link')}</span></b><small>${mav(vs)}${esc(rw?rw.name:'')}</small></a>`})():`<a class="pn ext" href="#w-${n.p.wid}" ${st} title="前往「${esc(n.p.name)}」"><b><span class="nm">${esc(n.p.name)}</span><span class="lki">${ic('link')}</span></b><small>${mav(n.p.cs)}${esc(n.p.cs.map(c=>c.name).join('、'))}</small></a>`;
+const extHtml=(n,st)=>n.p.rb?(()=>{const p=n.p,rw=W(p.wid),vs=p.cs.filter(c=>c.paros.some(v=>v.paroId===p.pid&&!(v.paroOf&&C(v.paroOf))));return `<a class="pn ext" href="#p-${p.wid}-${p.pid}" ${st} title="${esc(p.desc||'')}"><b><span class="nm">${esc(p.name)}</span><span class="lki">${ic('link')}</span></b><small>${mav(vs)}${esc(rw?rw.name:'')}</small></a>`})():`<a class="pn ext" href="#w-${n.p.wid}" ${st} title="前往「${esc(n.p.name)}」"><b><span class="nm">${esc(n.p.name)}</span><span class="lki">${ic('link')}</span></b><small>${mav(n.p.cs)}${esc(n.p.cs.map(c=>c.name).join('、'))}</small></a>`;
 function lkCards(list){return list.length?`<div class="lks">${list.map(x=>{const xw=W(x.worldId);return `<a class="lk" href="${x.href||'#c-'+x.id}"><span class="av">${pic(x.avatar,x.name)}</span><span class="t"><b>${esc(x.name)}</b><small>${esc(xw?xw.name:'')}${x.subtitle?' · '+esc(x.subtitle):''}</small></span>${ic('link')}</a>`}).join('')}</div>`:''}
 function paroTreeV(w){const IN=26,NH=56,RH=68,Wt=Math.max(260,Math.min(innerWidth,600)-32);const rows=[];
  const walk=(p,depth,parentRow)=>{const n={p,depth,row:rows.length,parentRow};rows.push(n);if(depth<12)kidsOf(w,p).forEach(k=>walk(k,depth+1,n.row))};walk(null,0,-1);
