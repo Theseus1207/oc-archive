@@ -354,6 +354,11 @@ body.sorting,body.sorting *{cursor:grabbing!important;-webkit-user-select:none;u
 .prose blockquote{margin:1.1em 0;padding:2px 0 2px 18px;border-left:3px solid var(--ac);color:var(--mut)}
 .prose hr{border:0;border-top:1px solid var(--line);margin:2em auto;width:40%}
 .prose ul{margin:0 0 .85em;padding-left:1.3em}.prose li{margin:.2em 0}
+.prose figure.mimg{margin:1.2em 0}.prose figure.mimg img{display:block;max-width:100%;height:auto;max-height:80vh;border-radius:10px;cursor:zoom-in}
+.prose figure.mimg figcaption{margin-top:6px;font-size:13px;color:var(--mut)}
+.wimg{position:relative;margin:.6em 0 .9em;display:block}.wimg img{display:block;max-width:100%;max-height:420px;border-radius:10px}
+.wimg .wy-x{position:absolute;top:6px;right:6px;margin:0;background:var(--card);border-radius:999px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;padding:0;opacity:.8;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.wy input.wi-c{width:100%!important;min-height:0!important;padding:4px 0!important;border:0!important;background:none!important;box-shadow:none!important;font:13px/1.5 var(--sans)!important;color:var(--mut)!important;outline:none!important}
 .prose details.fold{margin:.5em 0 .85em}
 .prose details.fold>summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;font-weight:500;padding:2px 0}
 .prose details.fold>summary::-webkit-details-marker{display:none}
@@ -418,6 +423,7 @@ function mdL(lines){const out=[];let para=[];const flush=()=>{if(para.length){ou
     if(d<=0&&TC.test(u))break;if(d<=0&&(k=TO.exec(u))){tabs.push({n:k[1],ls:[]});continue}tabs[tabs.length-1].ls.push(lines[i])}
    out.push(`<div class="mtabs"><div class="mtb" role="tablist">${tabs.map((x,j)=>`<button type="button" role="tab" data-mt aria-selected="${j===0}">${inl(x.n||'分頁 '+(j+1))}</button>`).join('')}</div>${tabs.map((x,j)=>`<div class="mtp" role="tabpanel"${j?' hidden':''}>${mdL(x.ls)}</div>`).join('')}</div>`);continue}
   if(FC.test(t)||TC.test(t))continue;
+  if(m=/^!\[([^\]]*)\]\(((?:data:image\/|https?:\/\/|img\/)[^\s)]+)\)$/.exec(t)){flush();const u=m[2].replace(/&amp;/g,'&');out.push(`<figure class="mimg"><img ${IM(u)} data-src="${esc(u)}" alt="${m[1]}" loading="lazy" decoding="async" data-zoom data-group="mimg" data-cap="${m[1]}">${m[1]?`<figcaption>${m[1]}</figcaption>`:''}</figure>`);continue}
   if(/^(-{3,}|\*{3,})$/.test(t)){flush();out.push('<hr>');continue}
   if(t.startsWith('## ')){flush();out.push(`<h3>${inl(t.slice(3))}</h3>`);continue}
   if(t.startsWith('&gt;')){flush();const q=[];while(i<lines.length&&lines[i].trim().startsWith('&gt;')){q.push(lines[i].trim().replace(/^&gt;\s?/,''));i++}i--;out.push(`<blockquote>${q.map(inl).join('<br>')}</blockquote>`);continue}
@@ -649,7 +655,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.cpick .chip');i
 function cGal(c,t){const sh=sharedFor(c,t),artists=new Set(t.items.concat(sh.map(x=>x.g)).map(g=>g.artist).filter(Boolean));
  return `${EDIT?`<div class="dz" data-drop="gal" data-p="${c.id}" data-t="${t.id}">`:''}<div class="sec-h">${H(c,t)}${E(`<div class="row"><button class="btn" data-act="addGal" data-p="${c.id}" data-t="${t.id}">${ic('plus')}新增一張</button><button class="btn pri" data-act="batchGal" data-p="${c.id}" data-t="${t.id}">${ic('img')}批量上傳</button></div>`)}</div>${E('<p class="note">可以一次選很多張，也可以直接把圖片拖進這一區。</p>')}${t.items.length+sh.length?`<p class="note">${t.items.length+sh.length} 張作品${artists.size?`，來自 ${artists.size} 位繪師`:''}。點圖可放大。</p>`:''}
  ${t.items.length?`<div class="mas" data-sort="Gal" data-p="${c.id}" data-t="${t.id}">${t.items.map(g=>{const u=safeUrl(g.link);return `<figure class="gi" data-sid="${g.id}"><img ${IM(g.img)} alt="${esc(g.artist?c.name+'，繪師 '+g.artist:c.name)}" loading="lazy" decoding="async" draggable="false" data-zoom data-group="gal${t.id}" data-cap="${esc(galCap(g))}"><figcaption class="cr"><span>${g.artist?`<b>${esc(g.artist)}</b>`:''}${g.artist&&g.date?' · ':''}${esc(g.date||'')}</span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="繪師連結">${ic('link')}</a>`:''}</figcaption>${g.note?`<p class="gn">${esc(g.note)}</p>`:''}${withLine(g)}${E(`<div class="row" style="justify-content:flex-end">${ctl('Gal',c.id,g.id,{t:t.id})}</div>`)}</figure>`}).join('')}</div>`:(sh.length?'':empty('還沒有圖片。',EDIT?`<button class="btn pri" data-act="batchGal" data-p="${c.id}" data-t="${t.id}">${ic('img')}選擇圖片（可多選）</button>`:''))}${sh.length?`<h3 class="gsh">與其他角色同框</h3><div class="mas">${sh.map(({g,o,x})=>{const u=safeUrl(g.link);return `<figure class="gi"><img ${IM(g.img)} alt="${esc(o.name+' 的圖庫')}" loading="lazy" decoding="async" draggable="false" data-zoom data-group="gal${t.id}" data-cap="${esc(galCap(g))}"><figcaption class="cr"><span>${g.artist?`<b>${esc(g.artist)}</b>`:''}${g.artist&&g.date?' · ':''}${esc(g.date||'')}</span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="繪師連結">${ic('link')}</a>`:''}</figcaption>${g.note?`<p class="gn">${esc(g.note)}</p>`:''}${withLine(g)}<p class="gw">收錄自 <a href="#c-${o.id}-${x.id}">${esc(o.name)}</a>${EDIT?'（要修改請到他的圖庫）':''}</p></figure>`}).join('')}</div>`:''}${EDIT?'</div>':''}`}
-const excerpt=s=>String(s||'').replace(/^\s*\[\/(折疊|分頁)\]\s*$/gm,'').replace(/^\s*\[(折疊|分頁)\]\s*/gm,'').replace(/^## .*$/gm,'').replace(/^>\s?/gm,'').replace(/[*~]|^-{3,}$/gm,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\s+/g,' ').trim().slice(0,90);
+const excerpt=s=>String(s||'').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/^\s*\[\/(折疊|分頁)\]\s*$/gm,'').replace(/^\s*\[(折疊|分頁)\]\s*/gm,'').replace(/^## .*$/gm,'').replace(/^>\s?/gm,'').replace(/[*~]|^-{3,}$/gm,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\s+/g,' ').trim().slice(0,90);
 const artWith=(a,skip)=>{const ns=(a.with||[]).map(id=>C(id)).filter(x=>x&&x.id!==skip);return ns.length?`<p class="arw">也有出場：${ns.map(x=>`<a href="#c-${x.id}">${esc(x.name)}</a>`).join('、')}</p>`:''};
 function sharedArts(c,t){const first=c.tabs.find(x=>x.type==='articles');if(!first||first.id!==t.id)return[];const out=[];S.chars.forEach(o=>{if(o.id===c.id)return;o.tabs.forEach(x=>{if(x.type==='articles')x.items.forEach(a=>{if((a.with||[]).includes(c.id))out.push({a,o,x})})})});return out}
 function cArts(c,t,item){const a=item&&t.items.find(x=>x.id===item);if(a)return artView(c,t,a);const sh=sharedArts(c,t);
@@ -734,7 +740,7 @@ const fldD=(l,inner,hint)=>`<div class="fl"><span>${l}</span>${inner}${hint?`<sm
 const inp=(n,v,ph='')=>`<input name="${n}" value="${esc(v)}" placeholder="${esc(ph)}">`;
 const ta=(n,v,rows=4,ph='')=>`<textarea name="${n}" rows="${rows}" placeholder="${esc(ph)}"${n==='fields'?'':' data-md'}>${esc(v)}</textarea>`;
 const imgF=(n,v,max)=>`<div class="imgf"><div class="prev" data-pv="${n}">${v?`<img src="${esc(U(v))}" alt="">`:'<span>尚未選擇</span>'}</div><input type="hidden" name="${n}" value="${esc(v||'')}"><div class="row"><label class="btn sm">${ic('img')}選擇圖片<input type="file" accept="image/*" data-img="${n}" data-max="${max}" hidden></label><button type="button" class="btn sm" data-clr="${n}">移除</button></div></div>`;
-const MDHINT='選取文字後按上方按鈕加格式；「折疊」「分頁」會直接插入方塊，點標題或分頁名稱就能改字，按 ＋ 新增分頁';
+const MDHINT='選取文字後按上方按鈕加格式；圖片可以直接貼上（Ctrl+V）或拖進來；「折疊」「分頁」會直接插入方塊，點標題或分頁名稱就能改字，按 ＋ 新增分頁';
 const imgFA=(n,v,max,o)=>imgF(n,v,max)+`<div class="g2" style="margin-top:8px"><input name="${n}Artist" value="${esc(o?.[n+'Artist']||'')}" placeholder="繪師（選填）" aria-label="繪師"><input name="${n}Link" value="${esc(o?.[n+'Link']||'')}" placeholder="繪師連結 https://（選填）" aria-label="繪師連結"></div>`;
 const artOf=(v,n)=>({[n+'Artist']:(v[n+'Artist']||'').trim(),[n+'Link']:safeUrl(v[n+'Link'])});
 const vals=f=>{const o={};new FormData(f).forEach((v,k)=>{if(typeof v==='string')o[k]=v});return o};
@@ -802,11 +808,14 @@ function relForm(cid,rid){const c=C(cid),r=rid?c.relations.find(x=>x.id===rid):n
 
 
 /* ---------- format toolbar ---------- */
-const MDOPS=[['b','<b>B</b>','粗體'],['i','<i>I</i>','斜體'],['s','<s>S</s>','刪除線'],['q','引言','引言'],['h','小標題','小標題'],['l','清單','清單'],['hr','分隔線','分隔線'],['fold','折疊','折疊區塊（點標題展開）'],['tabs','分頁','分頁區塊（像 Notion 的 Tab）'],['a','連結','連結']];
+const MDOPS=[['b','<b>B</b>','粗體'],['i','<i>I</i>','斜體'],['s','<s>S</s>','刪除線'],['q','引言','引言'],['h','小標題','小標題'],['l','清單','清單'],['hr','分隔線','分隔線'],['fold','折疊','折疊區塊（點標題展開）'],['tabs','分頁','分頁區塊（像 Notion 的 Tab）'],['a','連結','連結'],['img','圖片','插入圖片（也可以直接貼上或拖進來）']];
 /* ---------- visual editor (stores the same text format) ---------- */
 const WY_EMPTY='<p><br></p>';
 function wyFromMd(src){const h=document.createElement('div');h.innerHTML=md(src||'');
+ h.querySelectorAll('figure.mimg').forEach(f=>{const i=f.querySelector('img'),c=f.querySelector('figcaption');f.replaceWith(wyImg(i?i.dataset.src:'',c?c.textContent:'',i?i.getAttribute('src'):''))});
  [...h.querySelectorAll('details.fold,.mtabs')].reverse().forEach(d=>{if(d.tagName==='DETAILS'){const t=d.querySelector(':scope>summary'),b=d.querySelector(':scope>.fb');d.replaceWith(wyFold(t?t.textContent:'',b?b.innerHTML:''))}else{const ns=[...d.querySelectorAll(':scope>.mtb>button')].map(x=>x.textContent),ps=[...d.querySelectorAll(':scope>.mtp')].map(x=>x.innerHTML);d.replaceWith(wyTabs(ns.map((n,i)=>[n,ps[i]||''])))}});return h.innerHTML||WY_EMPTY}
+function wyImg(src,cap,shown){const f=document.createElement('figure');f.className='wimg';f.contentEditable='false';f.innerHTML=`<img src="${esc(shown||U(src))}" data-src="${esc(src)}" alt=""><input class="wi-c" value="${esc(cap||'')}" placeholder="圖片說明（可不填）"><span class="wy-x" title="移除圖片">✕</span>`;return f}
+async function wyAddFiles(ed,files){const fs=[...files].filter(f=>/^image\//.test(f.type));if(!fs.length)return false;for(const f of fs){try{const u=await readImg(f,1800);wyInsertBlock(ed,wyImg(u,'',u))}catch(e){toast('有一張圖片讀不出來')}}return true}
 function wyFold(title,body){const d=document.createElement('div');d.className='wf';d.innerHTML=`<div class="wf-h" contenteditable="false"><span class="wf-tri" title="收合／展開"></span><input class="wf-t" value="${esc(title||'')}" placeholder="折疊標題（點這裡輸入）"><span class="wy-x" title="移除這個折疊（保留內容）">✕</span></div><div class="wf-b">${body||WY_EMPTY}</div>`;return d}
 const wyTabIn=n=>`<input class="wt-n" value="${esc(n||'')}" placeholder="分頁名稱" size="${wySz(n)}">`;
 const wySz=n=>Math.max(5,[...String(n||'')].reduce((a,ch)=>a+(/[\x00-\xff]/.test(ch)?1:2),0)+1);
@@ -820,6 +829,7 @@ function wyBlocks(root){const out=[];let buf='';const push=s=>{s=s.replace(/^\n+
   fl();
   if(c.classList.contains('wf')){const ti=c.querySelector(':scope>.wf-h>.wf-t'),b=c.querySelector(':scope>.wf-b');out.push(`[折疊] ${(ti?ti.value:'').replace(/\n/g,' ').trim()||'展開'}\n${b?wyBlocks(b):''}\n[/折疊]`);return}
   if(c.classList.contains('wt')){const ns=[...c.querySelectorAll(':scope>.wt-bar .wt-n')],ps=[...c.querySelectorAll(':scope>.wt-p')];out.push(ps.map((p,i)=>`[分頁] ${(ns[i]?ns[i].value:'').replace(/\n/g,' ').trim()||'分頁 '+(i+1)}\n${wyBlocks(p)}`).join('\n')+'\n[/分頁]');return}
+  if(c.classList.contains('wimg')){const i=c.querySelector('img'),cp=c.querySelector('.wi-c');if(i&&i.dataset.src)out.push(`![${(cp?cp.value:'').replace(/[\[\]\n]/g,' ').trim()}](${i.dataset.src})`);return}
   if(t==='HR'){out.push('---');return}
   if(/^H[1-6]$/.test(t)){push('## '+wyInline(c).replace(/\n/g,' '));return}
   if(t==='BLOCKQUOTE'){const s=wyBlocks(c).split('\n').filter(x=>x.trim());if(s.length)out.push(s.map(x=>'> '+x).join('\n'));return}
@@ -830,7 +840,9 @@ function wySync(ed){const t=ed._ta;if(!t)return;const v=wyBlocks(ed);if(t.value!
 function wyMount(t){try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}const ed=document.createElement('div');ed.className='wy prose';ed.contentEditable='true';ed.spellcheck=false;ed._ta=t;ed.innerHTML=wyFromMd(t.value);ed.dataset.ph=t.placeholder||'';
  const rows=+t.getAttribute('rows')||4;ed.style.minHeight=Math.max(3,rows)*1.75+'em';t.hidden=true;t.style.display='none';t.after(ed);
  ed.addEventListener('input',()=>wySync(ed));
- ed.addEventListener('paste',e=>{e.preventDefault();const s=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,s)});
+ ed.addEventListener('paste',e=>{if(e.target.tagName==='INPUT')return;e.preventDefault();const cd=e.clipboardData||window.clipboardData;const fs=[...(cd.files||[])].filter(f=>/^image\//.test(f.type));if(!fs.length&&cd.items)[...cd.items].forEach(it=>{if(it.kind==='file'&&/^image\//.test(it.type)){const f=it.getAsFile();if(f)fs.push(f)}});if(fs.length){wyAddFiles(ed,fs);return}const s=cd.getData('text/plain');document.execCommand('insertText',false,s)});
+ ed.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();e.stopPropagation()}});
+ ed.addEventListener('drop',e=>{const fs=e.dataTransfer&&[...e.dataTransfer.files].filter(f=>/^image\//.test(f.type));if(fs&&fs.length){e.preventDefault();e.stopPropagation();const r=document.caretRangeFromPoint&&document.caretRangeFromPoint(e.clientX,e.clientY);if(r){const s=getSelection();s.removeAllRanges();s.addRange(r)}wyAddFiles(ed,fs)}});
  ed.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('wt-n'))e.target.size=wySz(e.target.value)});
  ed.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&(e.target.closest('.wt-n')||e.target.closest('.wf-t'))){e.preventDefault();const blk=e.target.closest('.wf,.wt');const body=blk.classList.contains('wf')?blk.querySelector(':scope>.wf-b'):blk.querySelector(':scope>.wt-p:not([hidden])');if(body)wyCaret(body.firstElementChild||body,true)}});
  return ed}
@@ -849,12 +861,14 @@ function wyApply(ed,op){ed.focus();const sel=getSelection();if(!sel.rangeCount||
  else if(op==='l')document.execCommand('insertUnorderedList');
  else if(op==='hr'){const hr=document.createElement('hr');wyInsertBlock(ed,hr);const n=hr.nextElementSibling;if(n)wyCaret(n,true)}
  else if(op==='a'){const u=prompt('連結網址（https:// 開頭）','https://');if(u&&/^https?:\/\/\S+$/.test(u.trim())){if(getSelection().isCollapsed)document.execCommand('insertHTML',false,`<a href="${esc(u.trim())}">${esc(u.trim())}</a>`);else document.execCommand('createLink',false,u.trim())}}
+ else if(op==='img'){const sv=getSelection().rangeCount?getSelection().getRangeAt(0).cloneRange():null;pickFiles(true,fs=>{if(sv){const s=getSelection();s.removeAllRanges();s.addRange(sv)}wyAddFiles(ed,fs)});return}
  else if(op==='fold')wyInsertBlock(ed,wyFold('',''));
  else if(op==='tabs')wyInsertBlock(ed,wyTabs([['',''],['','']]));
  wySync(ed)}
 document.addEventListener('click',e=>{const ed=e.target.closest&&e.target.closest('.wy');if(!ed)return;
  const tri=e.target.closest('.wf-tri');if(tri){tri.closest('.wf').classList.toggle('closed');return}
- const x=e.target.closest('.wy-x');if(x){const blk=x.closest('.wf,.wt');const frag=document.createDocumentFragment();if(blk.classList.contains('wf')){const ti=blk.querySelector('.wf-t');if(ti&&ti.value.trim()){const p=document.createElement('p');p.textContent=ti.value;frag.appendChild(p)}frag.append(...blk.querySelector('.wf-b').childNodes)}else{blk.querySelectorAll(':scope>.wt-p').forEach((p,i)=>{const n=blk.querySelectorAll('.wt-n')[i];if(n&&n.value.trim()){const h=document.createElement('h3');h.textContent=n.value;frag.appendChild(h)}frag.append(...p.childNodes)})}blk.replaceWith(frag);wySync(ed);return}
+ const x=e.target.closest('.wy-x');if(x&&x.closest('.wimg')){x.closest('.wimg').remove();wySync(ed);return}
+ if(x){const blk=x.closest('.wf,.wt');const frag=document.createDocumentFragment();if(blk.classList.contains('wf')){const ti=blk.querySelector('.wf-t');if(ti&&ti.value.trim()){const p=document.createElement('p');p.textContent=ti.value;frag.appendChild(p)}frag.append(...blk.querySelector('.wf-b').childNodes)}else{blk.querySelectorAll(':scope>.wt-p').forEach((p,i)=>{const n=blk.querySelectorAll('.wt-n')[i];if(n&&n.value.trim()){const h=document.createElement('h3');h.textContent=n.value;frag.appendChild(h)}frag.append(...p.childNodes)})}blk.replaceWith(frag);wySync(ed);return}
  const wt=e.target.closest('.wt');if(!wt)return;const bar=wt.querySelector(':scope>.wt-bar'),tabs=[...bar.querySelectorAll('.wt-tab')],panes=[...wt.querySelectorAll(':scope>.wt-p')];
  const show=i=>{tabs.forEach((t,j)=>t.setAttribute('aria-selected',String(j===i)));panes.forEach((p,j)=>p.hidden=j!==i)};
  if(e.target.closest('.wt-add')){const t=document.createElement('span');t.className='wt-tab';t.innerHTML=wyTabIn('')+'<span class="wt-del" title="刪除這個分頁">✕</span>';bar.insertBefore(t,bar.querySelector('.wt-add'));const p=document.createElement('div');p.className='wt-p';p.innerHTML=WY_EMPTY;wt.appendChild(p);tabs.push(t);panes.push(p);show(tabs.length-1);t.querySelector('.wt-n').focus();wySync(ed);return}
@@ -1065,7 +1079,8 @@ const b64enc=str=>{const by=new TextEncoder().encode(str);let bin='';for(let i=0
 async function hashHex(str){try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(h)].slice(0,10).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return uid()+uid()}}
 async function ghLoad(cfg){try{const j=await GH.api('/contents/data.json?ref='+encodeURIComponent((cfg||GH.cfg).branch),{cache:'no-store'},cfg);let txt;if(j.content)txt=b64dec(j.content);else{const r=await fetch(j.download_url+'?t='+Date.now());txt=await r.text()}return{data:JSON.parse(txt),sha:j.sha}}catch(e){if(e.status===404)return{data:null,sha:null};throw e}}
 function mkThumb(u,max){return new Promise(res=>{const im=new Image();im.onerror=()=>res(null);im.onload=()=>{try{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k)),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);const d=cv.toDataURL('image/jpeg',.72);res(d.split(',')[1]||null)}catch(e){res(null)}};im.src=u})}
-function collectImgs(o,set){if(Array.isArray(o))o.forEach(v=>typeof v==='string'?(v.startsWith('data:image/')&&set.add(v)):(v&&typeof v==='object'&&collectImgs(v,set)));else for(const k in o){const v=o[k];if(typeof v==='string'){if(v.startsWith('data:image/'))set.add(v)}else if(v&&typeof v==='object')collectImgs(v,set)}return set}
+const EMB=/!\[[^\]]*\]\((data:image\/[^)\s]+)\)/g;
+function collectImgs(o,set){if(Array.isArray(o))o.forEach(v=>typeof v==='string'?(v.startsWith('data:image/')?set.add(v):v.includes('](data:image/')&&[...v.matchAll(EMB)].forEach(m=>set.add(m[1]))):(v&&typeof v==='object'&&collectImgs(v,set)));else for(const k in o){const v=o[k];if(typeof v==='string'){if(v.startsWith('data:image/'))set.add(v);else if(v.includes('](data:image/'))for(const m of v.matchAll(EMB))set.add(m[1])}else if(v&&typeof v==='object')collectImgs(v,set)}return set}
 function progBox(){const el=modal({title:'上傳到 GitHub',body:'<p data-pg>準備中…</p><p class="note" style="margin:0">請不要關閉頁面。</p>'});el.querySelector('footer').hidden=true;el.querySelector('[data-x]').hidden=true;return{set:t=>{el.querySelector('[data-pg]').textContent=t},close:()=>el.close()}}
 async function ghPush(force,pg){const c=GH.cfg;
  pg('檢查專案…');let ref;
@@ -1082,7 +1097,7 @@ async function ghPush(force,pg){const c=GH.cfg;
   const mime=m[1].toLowerCase(),ext={jpeg:'jpg','svg+xml':'svg'}[mime]||mime.replace(/[^a-z0-9]/g,''),b64=/;base64/i.test(m[2])?m[3]:b64enc(decodeURIComponent(m[3]));
   const path='img/'+await hashHex(u)+'.'+ext;const bl=await GH.api('/git/blobs',{method:'POST',body:JSON.stringify({content:b64,encoding:'base64'})});tree.push({path,mode:'100644',type:'blob',sha:bl.sha});map.set(u,path);
   if(!/^(gif|svg)/.test(ext)){const tb=await mkThumb(u,THUMB);if(tb){const tl=await GH.api('/git/blobs',{method:'POST',body:JSON.stringify({content:tb,encoding:'base64'})});tree.push({path:'img/t/'+path.slice(4).replace(/\.[^.]+$/,'')+'.jpg',mode:'100644',type:'blob',sha:tl.sha})}}}
- const rep=(k,v)=>typeof v==='string'&&map.has(v)?map.get(v):v;
+ const rep=(k,v)=>typeof v!=='string'?v:map.has(v)?map.get(v):v.includes('](data:image/')?v.replace(EMB,(all,u)=>map.has(u)?all.replace(u,map.get(u)):all):v;
  const D=JSON.parse(JSON.stringify(S,rep));delete D.sample;
  tree.push({path:'data.json',mode:'100644',type:'blob',content:JSON.stringify(D)},{path:'index.html',mode:'100644',type:'blob',content:buildHTML(true)},{path:'.nojekyll',mode:'100644',type:'blob',content:''});
  pg('建立新版本…');const parent=await GH.api('/git/commits/'+ref.object.sha);
