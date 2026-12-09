@@ -327,6 +327,28 @@ body.sorting,body.sorting *{cursor:grabbing!important;-webkit-user-select:none;u
 .ttype{font-size:12px;color:var(--mut);white-space:nowrap}
 .lblg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .mdbar{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.wy{box-sizing:border-box;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px/1.75 var(--sans);outline:none;overflow-wrap:anywhere;max-width:none}
+.wy:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
+.wy>:first-child{margin-top:0}.wy p{margin:0 0 .6em}
+.wy h3{margin:1em 0 .4em}
+.wf{margin:.4em 0 .8em;border:1px dashed var(--line);border-radius:10px;padding:8px 10px 6px}
+.wf-h{display:flex;align-items:center;gap:8px}
+.wf-tri{flex:none;width:0;height:0;border-left:7px solid var(--ink);border-top:5px solid transparent;border-bottom:5px solid transparent;transform:rotate(90deg);transition:transform .15s;cursor:pointer;margin:0 4px}
+.wf.closed .wf-tri{transform:none}.wf.closed>.wf-b{display:none}
+.wf-t{flex:1;min-width:0;font:600 16px/1.5 var(--sans);color:var(--ink);border:0;background:none;outline:none;padding:2px 0}.wf-t::placeholder,.wt-n::placeholder{color:var(--mut);opacity:.6;font-weight:400}
+.wf-b{padding:6px 0 0 23px}
+.wt{margin:.6em 0 1em;padding:4px 14px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.wt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0 10px;margin-bottom:10px;border-bottom:1px solid var(--line);user-select:none}
+.wt-tab{display:inline-flex;align-items:center;gap:4px;padding:5px 8px 5px 14px;border-radius:999px;cursor:pointer;color:var(--mut);font-weight:500}
+.wt-tab[aria-selected=true]{background:var(--soft);color:var(--ink);font-weight:700}
+.wt-n{border:0;background:none;outline:none;font:inherit;color:inherit;padding:0;cursor:text;width:auto}
+.wt-del{font-size:11px;opacity:.35;padding:2px 4px;cursor:pointer}.wt-del:hover{opacity:1;color:var(--ac)}
+.wt-add{border:1px dashed var(--line);background:none;border-radius:999px;width:30px;height:30px;cursor:pointer;color:var(--mut);font-size:16px}
+.wt-add:hover{border-color:var(--ac);color:var(--ac)}
+.wy-x{margin-left:auto;font-size:12px;opacity:.35;cursor:pointer;padding:2px 6px;user-select:none}.wy-x:hover{opacity:1;color:var(--ac)}
+.wt-bar .wy-x{order:99}
+[data-ph]:empty::before{content:attr(data-ph);color:var(--mut);opacity:.6}
+.wy input.wt-n,.wy input.wf-t{min-height:0!important;height:auto!important;padding:2px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:none!important}.wy input.wt-n{width:auto!important;font:inherit!important;color:inherit!important}.wy input.wf-t{width:100%!important;font:600 16px/1.5 var(--sans)!important;color:var(--ink)!important}
 .mdbar button{min-height:32px;min-width:34px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:13px var(--sans);cursor:pointer}
 .mdbar button:hover{border-color:var(--ink)}.mdbar b,.mdbar i,.mdbar s{font-family:var(--serif);font-size:15px}
 .prose blockquote{margin:1.1em 0;padding:2px 0 2px 18px;border-left:3px solid var(--ac);color:var(--mut)}
@@ -712,7 +734,7 @@ const fldD=(l,inner,hint)=>`<div class="fl"><span>${l}</span>${inner}${hint?`<sm
 const inp=(n,v,ph='')=>`<input name="${n}" value="${esc(v)}" placeholder="${esc(ph)}">`;
 const ta=(n,v,rows=4,ph='')=>`<textarea name="${n}" rows="${rows}" placeholder="${esc(ph)}"${n==='fields'?'':' data-md'}>${esc(v)}</textarea>`;
 const imgF=(n,v,max)=>`<div class="imgf"><div class="prev" data-pv="${n}">${v?`<img src="${esc(U(v))}" alt="">`:'<span>尚未選擇</span>'}</div><input type="hidden" name="${n}" value="${esc(v||'')}"><div class="row"><label class="btn sm">${ic('img')}選擇圖片<input type="file" accept="image/*" data-img="${n}" data-max="${max}" hidden></label><button type="button" class="btn sm" data-clr="${n}">移除</button></div></div>`;
-const MDHINT='上方按鈕可加粗體、斜體、引言、折疊、分頁；空一行就是新段落。折疊寫在 [折疊] 標題 和 [/折疊] 之間；分頁用 [分頁] 名稱 分段，最後用 [/分頁] 結束';
+const MDHINT='選取文字後按上方按鈕加格式；「折疊」「分頁」會直接插入方塊，點標題或分頁名稱就能改字，按 ＋ 新增分頁';
 const imgFA=(n,v,max,o)=>imgF(n,v,max)+`<div class="g2" style="margin-top:8px"><input name="${n}Artist" value="${esc(o?.[n+'Artist']||'')}" placeholder="繪師（選填）" aria-label="繪師"><input name="${n}Link" value="${esc(o?.[n+'Link']||'')}" placeholder="繪師連結 https://（選填）" aria-label="繪師連結"></div>`;
 const artOf=(v,n)=>({[n+'Artist']:(v[n+'Artist']||'').trim(),[n+'Link']:safeUrl(v[n+'Link'])});
 const vals=f=>{const o={};new FormData(f).forEach((v,k)=>{if(typeof v==='string')o[k]=v});return o};
@@ -781,7 +803,65 @@ function relForm(cid,rid){const c=C(cid),r=rid?c.relations.find(x=>x.id===rid):n
 
 /* ---------- format toolbar ---------- */
 const MDOPS=[['b','<b>B</b>','粗體'],['i','<i>I</i>','斜體'],['s','<s>S</s>','刪除線'],['q','引言','引言'],['h','小標題','小標題'],['l','清單','清單'],['hr','分隔線','分隔線'],['fold','折疊','折疊區塊（點標題展開）'],['tabs','分頁','分頁區塊（像 Notion 的 Tab）'],['a','連結','連結']];
-function mdBars(root){$$('textarea[data-md]',root).forEach(t=>{if(t.previousElementSibling&&t.previousElementSibling.classList.contains('mdbar'))return;const b=document.createElement('div');b.className='mdbar';b.setAttribute('role','toolbar');b.setAttribute('aria-label','文字格式');b.innerHTML=MDOPS.map(([k,h,l])=>`<button type="button" data-mdop="${k}" title="${l}" aria-label="${l}">${h}</button>`).join('');t.before(b)})}
+/* ---------- visual editor (stores the same text format) ---------- */
+const WY_EMPTY='<p><br></p>';
+function wyFromMd(src){const h=document.createElement('div');h.innerHTML=md(src||'');
+ [...h.querySelectorAll('details.fold,.mtabs')].reverse().forEach(d=>{if(d.tagName==='DETAILS'){const t=d.querySelector(':scope>summary'),b=d.querySelector(':scope>.fb');d.replaceWith(wyFold(t?t.textContent:'',b?b.innerHTML:''))}else{const ns=[...d.querySelectorAll(':scope>.mtb>button')].map(x=>x.textContent),ps=[...d.querySelectorAll(':scope>.mtp')].map(x=>x.innerHTML);d.replaceWith(wyTabs(ns.map((n,i)=>[n,ps[i]||''])))}});return h.innerHTML||WY_EMPTY}
+function wyFold(title,body){const d=document.createElement('div');d.className='wf';d.innerHTML=`<div class="wf-h" contenteditable="false"><span class="wf-tri" title="收合／展開"></span><input class="wf-t" value="${esc(title||'')}" placeholder="折疊標題（點這裡輸入）"><span class="wy-x" title="移除這個折疊（保留內容）">✕</span></div><div class="wf-b">${body||WY_EMPTY}</div>`;return d}
+const wyTabIn=n=>`<input class="wt-n" value="${esc(n||'')}" placeholder="分頁名稱" size="${wySz(n)}">`;
+const wySz=n=>Math.max(5,[...String(n||'')].reduce((a,ch)=>a+(/[\x00-\xff]/.test(ch)?1:2),0)+1);
+function wyTabs(list){const d=document.createElement('div');d.className='wt';
+ d.innerHTML=`<div class="wt-bar" contenteditable="false">${list.map(([n],i)=>`<span class="wt-tab" aria-selected="${i===0}">${wyTabIn(n)}<span class="wt-del" title="刪除這個分頁">✕</span></span>`).join('')}<button type="button" class="wt-add" title="新增分頁">＋</button><span class="wy-x" title="移除整組分頁（保留內容）">✕</span></div>${list.map(([,p],i)=>`<div class="wt-p"${i?' hidden':''}>${p||WY_EMPTY}</div>`).join('')}`;return d}
+function wyInline(n){let o='';n.childNodes.forEach(c=>{if(c.nodeType===3){o+=c.textContent.replace(/ /g,' ');return}if(c.nodeType!==1)return;const t=c.tagName,x=wyInline(c);
+ if(t==='BR')o+='\n';else if(!x.trim())o+=x;else if(t==='B'||t==='STRONG')o+='**'+x+'**';else if(t==='I'||t==='EM')o+='*'+x+'*';else if(t==='S'||t==='STRIKE'||t==='DEL')o+='~~'+x+'~~';else if(t==='A'&&c.getAttribute('href'))o+=`[${x}](${c.getAttribute('href')})`;else if(/^(DIV|P)$/.test(t))o+=(o&&!o.endsWith('\n')?'\n':'')+x;else o+=x});return o}
+function wyBlocks(root){const out=[];let buf='';const push=s=>{s=s.replace(/^\n+|\n+$/g,'');if(s.trim())out.push(s)};const fl=()=>{push(buf);buf=''};
+ root.childNodes.forEach(c=>{if(c.nodeType===3){buf+=c.textContent.replace(/ /g,' ');return}if(c.nodeType!==1)return;const t=c.tagName;
+  if(t==='BR'){buf+='\n';return}if(/^(B|STRONG|I|EM|S|STRIKE|DEL|A|SPAN|U|FONT)$/.test(t)){buf+=wyInline({childNodes:[c]});return}
+  fl();
+  if(c.classList.contains('wf')){const ti=c.querySelector(':scope>.wf-h>.wf-t'),b=c.querySelector(':scope>.wf-b');out.push(`[折疊] ${(ti?ti.value:'').replace(/\n/g,' ').trim()||'展開'}\n${b?wyBlocks(b):''}\n[/折疊]`);return}
+  if(c.classList.contains('wt')){const ns=[...c.querySelectorAll(':scope>.wt-bar .wt-n')],ps=[...c.querySelectorAll(':scope>.wt-p')];out.push(ps.map((p,i)=>`[分頁] ${(ns[i]?ns[i].value:'').replace(/\n/g,' ').trim()||'分頁 '+(i+1)}\n${wyBlocks(p)}`).join('\n')+'\n[/分頁]');return}
+  if(t==='HR'){out.push('---');return}
+  if(/^H[1-6]$/.test(t)){push('## '+wyInline(c).replace(/\n/g,' '));return}
+  if(t==='BLOCKQUOTE'){const s=wyBlocks(c).split('\n').filter(x=>x.trim());if(s.length)out.push(s.map(x=>'> '+x).join('\n'));return}
+  if(t==='UL'||t==='OL'){const s=[...c.children].map(li=>wyInline(li).replace(/\n/g,' ').trim()).filter(Boolean);if(s.length)out.push(s.map(x=>'- '+x).join('\n'));return}
+  if(c.querySelector('.wf,.wt,blockquote,ul,ol,hr,h3,p,div')){const s=wyBlocks(c);if(s)out.push(s);return}
+  push(wyInline(c))});fl();return out.join('\n\n')}
+function wySync(ed){const t=ed._ta;if(!t)return;const v=wyBlocks(ed);if(t.value!==v){t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}))}}
+function wyMount(t){try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}const ed=document.createElement('div');ed.className='wy prose';ed.contentEditable='true';ed.spellcheck=false;ed._ta=t;ed.innerHTML=wyFromMd(t.value);ed.dataset.ph=t.placeholder||'';
+ const rows=+t.getAttribute('rows')||4;ed.style.minHeight=Math.max(3,rows)*1.75+'em';t.hidden=true;t.style.display='none';t.after(ed);
+ ed.addEventListener('input',()=>wySync(ed));
+ ed.addEventListener('paste',e=>{e.preventDefault();const s=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,s)});
+ ed.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('wt-n'))e.target.size=wySz(e.target.value)});
+ ed.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&(e.target.closest('.wt-n')||e.target.closest('.wf-t'))){e.preventDefault();const blk=e.target.closest('.wf,.wt');const body=blk.classList.contains('wf')?blk.querySelector(':scope>.wf-b'):blk.querySelector(':scope>.wt-p:not([hidden])');if(body)wyCaret(body.firstElementChild||body,true)}});
+ return ed}
+function wyCaret(el,start){const r=document.createRange();r.selectNodeContents(el);r.collapse(!!start);const s=getSelection();s.removeAllRanges();s.addRange(r);(el.closest('[contenteditable=true]')||el).focus?.()}
+function wyBlockAt(ed){const s=getSelection();let n=s.rangeCount?s.getRangeAt(0).startContainer:null;if(!n||!ed.contains(n))return {box:ed,blk:null};
+ while(n&&n!==ed){const p=n.parentNode;if(p===ed||(p.classList&&(p.classList.contains('wf-b')||p.classList.contains('wt-p'))))return {box:p,blk:n};n=p}return {box:ed,blk:null}}
+function wyInsertBlock(ed,node){const {box,blk}=wyBlockAt(ed);const empty=blk&&blk.nodeType===1&&/^(P|DIV)$/.test(blk.tagName)&&!blk.textContent.trim()&&!blk.querySelector('img');
+ if(blk&&empty)blk.replaceWith(node);else if(blk)blk.after(node);else box.appendChild(node);
+ if(!node.nextSibling){const p=document.createElement('p');p.innerHTML='<br>';node.after(p)}
+ const first=node.querySelector('.wf-t,.wt-n');if(first)first.focus();wySync(ed)}
+function wyApply(ed,op){ed.focus();const sel=getSelection();if(!sel.rangeCount||!ed.contains(sel.anchorNode))wyCaret(ed,false);
+ const cur=()=>{const n=getSelection().anchorNode;return n&&(n.nodeType===1?n:n.parentElement)};
+ if(op==='b')document.execCommand('bold');else if(op==='i')document.execCommand('italic');else if(op==='s')document.execCommand('strikeThrough');
+ else if(op==='q'){const q=cur()&&cur().closest('blockquote');document.execCommand('formatBlock',false,q&&ed.contains(q)?'p':'blockquote')}
+ else if(op==='h'){const q=cur()&&cur().closest('h3');document.execCommand('formatBlock',false,q&&ed.contains(q)?'p':'h3')}
+ else if(op==='l')document.execCommand('insertUnorderedList');
+ else if(op==='hr'){const hr=document.createElement('hr');wyInsertBlock(ed,hr);const n=hr.nextElementSibling;if(n)wyCaret(n,true)}
+ else if(op==='a'){const u=prompt('連結網址（https:// 開頭）','https://');if(u&&/^https?:\/\/\S+$/.test(u.trim())){if(getSelection().isCollapsed)document.execCommand('insertHTML',false,`<a href="${esc(u.trim())}">${esc(u.trim())}</a>`);else document.execCommand('createLink',false,u.trim())}}
+ else if(op==='fold')wyInsertBlock(ed,wyFold('',''));
+ else if(op==='tabs')wyInsertBlock(ed,wyTabs([['',''],['','']]));
+ wySync(ed)}
+document.addEventListener('click',e=>{const ed=e.target.closest&&e.target.closest('.wy');if(!ed)return;
+ const tri=e.target.closest('.wf-tri');if(tri){tri.closest('.wf').classList.toggle('closed');return}
+ const x=e.target.closest('.wy-x');if(x){const blk=x.closest('.wf,.wt');const frag=document.createDocumentFragment();if(blk.classList.contains('wf')){const ti=blk.querySelector('.wf-t');if(ti&&ti.value.trim()){const p=document.createElement('p');p.textContent=ti.value;frag.appendChild(p)}frag.append(...blk.querySelector('.wf-b').childNodes)}else{blk.querySelectorAll(':scope>.wt-p').forEach((p,i)=>{const n=blk.querySelectorAll('.wt-n')[i];if(n&&n.value.trim()){const h=document.createElement('h3');h.textContent=n.value;frag.appendChild(h)}frag.append(...p.childNodes)})}blk.replaceWith(frag);wySync(ed);return}
+ const wt=e.target.closest('.wt');if(!wt)return;const bar=wt.querySelector(':scope>.wt-bar'),tabs=[...bar.querySelectorAll('.wt-tab')],panes=[...wt.querySelectorAll(':scope>.wt-p')];
+ const show=i=>{tabs.forEach((t,j)=>t.setAttribute('aria-selected',String(j===i)));panes.forEach((p,j)=>p.hidden=j!==i)};
+ if(e.target.closest('.wt-add')){const t=document.createElement('span');t.className='wt-tab';t.innerHTML=wyTabIn('')+'<span class="wt-del" title="刪除這個分頁">✕</span>';bar.insertBefore(t,bar.querySelector('.wt-add'));const p=document.createElement('div');p.className='wt-p';p.innerHTML=WY_EMPTY;wt.appendChild(p);tabs.push(t);panes.push(p);show(tabs.length-1);t.querySelector('.wt-n').focus();wySync(ed);return}
+ const del=e.target.closest('.wt-del');if(del){const i=tabs.indexOf(del.closest('.wt-tab'));if(tabs.length<=1)return;const has=panes[i].textContent.trim();if(has&&!confirm('刪除這個分頁和裡面的內容？'))return;tabs[i].remove();panes[i].remove();tabs.splice(i,1);panes.splice(i,1);show(Math.max(0,i-1));wySync(ed);return}
+ const tb=e.target.closest('.wt-tab');if(tb)show(tabs.indexOf(tb))});
+
+function mdBars(root){$$('textarea[data-md]',root).forEach(t=>{if(t.previousElementSibling&&t.previousElementSibling.classList.contains('mdbar'))return;const lb=t.closest('label');if(lb){const d=document.createElement('div');d.className=lb.className;while(lb.firstChild)d.appendChild(lb.firstChild);lb.replaceWith(d)}wyMount(t);const b=document.createElement('div');b.className='mdbar';b.setAttribute('role','toolbar');b.setAttribute('aria-label','文字格式');b.innerHTML=MDOPS.map(([k,h,l])=>`<button type="button" data-mdop="${k}" title="${l}" aria-label="${l}">${h}</button>`).join('');t.before(b)})}
 function mdApply(t,op){const v=t.value,a=t.selectionStart,z=t.selectionEnd,sel=v.slice(a,z);let rep,ca,cz;
  const wrap=(m,ph)=>{const x=sel||ph;rep=m+x+m;ca=a+m.length;cz=ca+x.length};
  if(op==='b')wrap('**','粗體文字');else if(op==='i')wrap('*','斜體文字');else if(op==='s')wrap('~~','刪除的文字');
@@ -793,7 +873,7 @@ function mdApply(t,op){const v=t.value,a=t.selectionStart,z=t.selectionEnd,sel=v
   rep=(block?(all?block.split('\n').map(x=>x.slice(pre.length)):lines):[pre+ph]).join('\n');t.setRangeText(rep,ls,z,'select');t.dispatchEvent(new Event('input',{bubbles:true}));t.focus();return}
  t.setRangeText(rep,a,z,'end');t.setSelectionRange(ca,cz);t.dispatchEvent(new Event('input',{bubbles:true}));t.focus()}
 document.addEventListener('mousedown',e=>{if(e.target.closest('[data-mdop]'))e.preventDefault()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mdop]');if(!b)return;e.preventDefault();const bar=b.closest('.mdbar'),t=bar&&bar.nextElementSibling;if(t&&t.tagName==='TEXTAREA')mdApply(t,b.dataset.mdop)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mdop]');if(!b)return;e.preventDefault();const bar=b.closest('.mdbar'),t=bar&&bar.nextElementSibling;const ed=t&&t.nextElementSibling;if(ed&&ed.classList.contains('wy'))wyApply(ed,b.dataset.mdop);else if(t&&t.tagName==='TEXTAREA')mdApply(t,b.dataset.mdop)});
 
 
 /* ---------- batch images ---------- */
