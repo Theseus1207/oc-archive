@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>襁‧褓</title>
-<meta name="description" content="Born, swaddled, nurtured: the beginning of all things">
-<link id="oc-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;family=Noto+Serif+TC:wght@600;700&amp;display=swap">
+<title>OC 檔案館</title>
+<link id="oc-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
 <style id="oc-style">
 /* VOICE: 安靜、像檔案館，讓角色圖自己說話
    IDEA: 一本角色設定集／典藏目錄，每個角色是一張建檔卡
@@ -339,6 +338,11 @@ a.crc:hover{background:rgba(0,0,0,.8)}
 .md.wide{width:min(780px,100%)}
 .ball{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px;border-radius:10px;background:var(--soft)}
 .blist{display:grid;gap:10px}
+.gw{font-size:12.5px;color:var(--mut);margin:2px 2px 0}.gw a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.gsh{font:600 15px var(--sans);margin:28px 0 12px;color:var(--mut)}
+.cpick{display:flex;flex-wrap:wrap;gap:6px;max-height:168px;overflow:auto;padding:2px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:13px;line-height:1.4;cursor:pointer;min-height:34px;touch-action:manipulation}.chip small{opacity:.65;margin-left:5px}.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ac);color:var(--on-ac);border-color:var(--ac)}
+.wsel summary{cursor:pointer;font-size:13px;color:var(--mut);padding:4px 0;min-height:30px}.wsel[open] summary{margin-bottom:6px}.wsel summary span{color:var(--ink);font-weight:600}
 .bitem{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:12px}
 .bitem img{width:110px;height:110px;object-fit:cover;border-radius:8px;background:var(--soft)}
 .bf{display:grid;gap:6px}.bf input,.ball input{min-height:40px}
@@ -399,7 +403,7 @@ const E=h=>EDIT?h:'';
 const DEF_L={worlds:'世界觀',worldCount:'個世界觀',charCount:'位角色',allWorlds:'所有世界觀',wChars:'角色',wAbout:'世界設定',wTimeline:'時間線',wGraph:'關係圖',wParo:'Paro 分支',graphNote:'拖曳可以調整位置，點角色前往個人頁。',paroNote:'從本篇長出去的平行宇宙，點任一分支看詳情。',main:'本篇',refs:'設定圖',relOut:'{name} → 對方',relIn:'對方 → {name}',paroChars:'這個分支的角色',paroKids:'再延伸出去的分支',footer:''};
 const L_DESC=[['worlds','首頁的「世界觀」標題'],['worldCount','首頁統計：世界觀'],['charCount','首頁統計：角色'],['allWorlds','回到首頁的連結'],['wChars','世界觀分頁：角色'],['wAbout','世界觀分頁：世界設定'],['wTimeline','世界觀分頁：時間線'],['wGraph','世界觀分頁：關係圖'],['wParo','世界觀分頁：Paro 分支'],['graphNote','關係圖說明文字'],['paroNote','Paro 分支說明文字'],['main','Paro 樹的根'],['refs','介紹裡的設定圖標題'],['relOut','關係：角色看對方（{name} 會換成角色名）'],['relIn','關係：對方看角色'],['paroChars','分支頁：角色區標題'],['paroKids','分支頁：子分支區標題'],['footer','頁尾文字（留空顯示 © 年份 網站名稱）']];
 const L=k=>S.labels[k]??DEF_L[k]??'';
-const TYPES={intro:{name:'介紹',label:'介紹＋設定圖',unique:1},gallery:{name:'委託圖庫',label:'圖庫'},articles:{name:'文章',label:'文章'},text:{name:'自由文字',label:'自由文字'},timeline:{name:'時間線',label:'時間線',unique:1},rel:{name:'關係',label:'關係',unique:1},paro:{name:'Paro',label:'Paro 版本',unique:1}};
+const TYPES={intro:{name:'介紹',label:'介紹＋設定圖',unique:1},gallery:{name:'圖庫',label:'圖庫'},articles:{name:'文章',label:'文章'},text:{name:'自由文字',label:'自由文字'},timeline:{name:'時間線',label:'時間線',unique:1},rel:{name:'關係',label:'關係',unique:1},paro:{name:'Paro',label:'Paro 版本',unique:1}};
 const DEF_TABS=['intro','gallery','articles','timeline','rel','paro'];
 const newTab=(type,name)=>({id:uid(),type,name:name||TYPES[type].name,items:[],body:''});
 
@@ -407,12 +411,12 @@ const arr=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object').map(x=>Ob
 function norm(d){d=d&&typeof d==='object'?d:{};
  d.site=Object.assign({title:'OC 檔案館',subtitle:'',accent:'#d7263d',theme:'auto'},d.site||{});
  d.labels=Object.assign({},DEF_L,d.labels||{});
- d.defaultTabs=Array.isArray(d.defaultTabs)?d.defaultTabs.filter(t=>t&&TYPES[t.type]):null;
+ d.defaultTabs=Array.isArray(d.defaultTabs)?d.defaultTabs.filter(t=>t&&TYPES[t.type]).map(t=>t.type==='gallery'&&t.name==='委託圖庫'?Object.assign({},t,{name:'圖庫'}):t):null;
  d.templates=arr(d.templates).map(t=>Object.assign({name:'模板'},t,{fields:arr(t.fields).map(f=>Object.assign({label:'',long:false},f))}));
  d.worlds=arr(d.worlds).map(w=>Object.assign({name:'未命名世界',tagline:'',cover:'',desc:''},w,{sections:arr(w.sections).map(s=>Object.assign({title:'',body:''},s)),paros:arr(w.paros).map(p=>Object.assign({name:'',parent:'',desc:'',body:'',cover:''},p)),events:arr(w.events).map(e=>Object.assign({date:'',title:'',desc:''},e,{chars:Array.isArray(e.chars)?e.chars:[]}))}));
  d.chars=arr(d.chars).map(c=>{const o=Object.assign({worldId:'',name:'未命名角色',subtitle:'',avatar:''},c,{tags:Array.isArray(c.tags)?c.tags:[],fields:arr(c.fields).map(f=>Object.assign({label:'',value:'',long:false},f)),refs:arr(c.refs),relations:arr(c.relations),paros:arr(c.paros).map(v=>Object.assign({},v,{fields:Array.isArray(v.fields)?v.fields:[]}))});
   if(!Array.isArray(o.tabs)){o.tabs=DEF_TABS.map(t=>newTab(t));const g=o.tabs.find(t=>t.type==='gallery'),a=o.tabs.find(t=>t.type==='articles');g.items=arr(c.gallery);a.items=arr(c.articles)}
-  o.tabs=arr(o.tabs).map(t=>Object.assign({},t,{type:TYPES[t.type]?t.type:'text',name:t.name??TYPES[t.type]?.name??'分類',items:arr(t.items),body:t.body||''}));
+  o.tabs=arr(o.tabs).map(t=>Object.assign({},t,{type:TYPES[t.type]?t.type:'text',name:(t.type==='gallery'&&t.name==='委託圖庫')?'圖庫':(t.name??TYPES[t.type]?.name??'分類'),items:arr(t.items).map(g=>t.type==='gallery'?Object.assign({},g,{with:Array.isArray(g.with)?g.with.filter(x=>typeof x==='string'):[]}):g),body:t.body||''}));
   delete o.gallery;delete o.articles;return o});
  return d}
 let saveT;
@@ -554,10 +558,20 @@ function cIntro(c,t){let h='';
  if(c.refs.length||EDIT)h+=`<section style="margin-top:60px"${EDIT?` class="dz" data-drop="ref" data-p="${c.id}"`:''}><div class="sec-h"><h2>${ed('label:refs',L('refs'))}</h2>${E(`<button class="btn pri" data-act="addRef" data-id="${c.id}">${ic('plus')}上傳設定圖</button>`)}</div>${E('<p class="note">可以一次選很多張，或直接把圖片拖進這一區。拖曳把手排序。</p>')}
  ${c.refs.length?`<div class="refs" data-sort="Ref" data-p="${c.id}">${c.refs.map(r=>`<figure class="ref" data-sid="${r.id}"><img ${IM(r.img)} alt="${esc(r.caption||c.name)}" loading="lazy" decoding="async" draggable="false" data-zoom data-group="ref${c.id}" data-cap="${esc(capA(r.caption,r.artist))}">${EDIT?`<div class="rcap">${grip()}<input class="rc1" value="${esc(r.caption)}" placeholder="圖說，例如：正面三視圖" data-in="refcap" data-k="caption" data-c="${c.id}" data-i="${r.id}" aria-label="圖說"><input value="${esc(r.artist||'')}" placeholder="繪師" data-in="refcap" data-k="artist" data-c="${c.id}" data-i="${r.id}" aria-label="繪師"><input value="${esc(r.link||'')}" placeholder="繪師連結 https://" data-in="refcap" data-k="link" data-c="${c.id}" data-i="${r.id}" aria-label="繪師連結">${ctl('Ref',c.id,r.id,{edit:false,grip:false})}</div>`:(r.caption||r.artist?`<figcaption><span>${esc(r.caption)}</span>${r.artist?(safeUrl(r.link)?`<a class="by" href="${esc(safeUrl(r.link))}" target="_blank" rel="noopener">${ic('brush')}${esc(r.artist)}</a>`:`<span class="by">${ic('brush')}${esc(r.artist)}</span>`):''}</figcaption>`:'')}</figure>`).join('')}</div>`:empty('還沒有設定圖。')}</section>`;
  return h}
-function galCap(g){return [g.artist?'繪師：'+g.artist:'',g.date,g.note].filter(Boolean).join(' · ')}
-function cGal(c,t){const artists=new Set(t.items.map(g=>g.artist).filter(Boolean));
- return `${EDIT?`<div class="dz" data-drop="gal" data-p="${c.id}" data-t="${t.id}">`:''}<div class="sec-h">${H(c,t)}${E(`<div class="row"><button class="btn" data-act="addGal" data-p="${c.id}" data-t="${t.id}">${ic('plus')}新增一張</button><button class="btn pri" data-act="batchGal" data-p="${c.id}" data-t="${t.id}">${ic('img')}批量上傳</button></div>`)}</div>${E('<p class="note">可以一次選很多張，也可以直接把圖片拖進這一區。</p>')}${t.items.length?`<p class="note">${t.items.length} 張作品${artists.size?`，來自 ${artists.size} 位繪師`:''}。點圖可放大。</p>`:''}
- ${t.items.length?`<div class="mas" data-sort="Gal" data-p="${c.id}" data-t="${t.id}">${t.items.map(g=>{const u=safeUrl(g.link);return `<figure class="gi" data-sid="${g.id}"><img ${IM(g.img)} alt="${esc(g.artist?c.name+'，繪師 '+g.artist:c.name)}" loading="lazy" decoding="async" draggable="false" data-zoom data-group="gal${t.id}" data-cap="${esc(galCap(g))}"><figcaption class="cr"><span>${g.artist?`<b>${esc(g.artist)}</b>`:''}${g.artist&&g.date?' · ':''}${esc(g.date||'')}</span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="繪師連結">${ic('link')}</a>`:''}</figcaption>${g.note?`<p class="gn">${esc(g.note)}</p>`:''}${E(`<div class="row" style="justify-content:flex-end">${ctl('Gal',c.id,g.id,{t:t.id})}</div>`)}</figure>`}).join('')}</div>`:empty('還沒有圖片。',EDIT?`<button class="btn pri" data-act="batchGal" data-p="${c.id}" data-t="${t.id}">${ic('img')}選擇圖片（可多選）</button>`:'')}${EDIT?'</div>':''}`}
+const wNames=g=>(g.with||[]).map(id=>C(id)).filter(Boolean).map(x=>x.name);
+function galCap(g){const w=wNames(g);return [g.artist?'繪師：'+g.artist:'',g.date,g.note,w.length?'同框：'+w.join('、'):''].filter(Boolean).join(' · ')}
+const wOf=id=>S.worlds.find(w=>w.id===id);
+function sharedFor(c,t){const first=c.tabs.find(x=>x.type==='gallery');if(!first||first.id!==t.id)return[];const out=[];
+ S.chars.forEach(o=>{if(o.id===c.id)return;o.tabs.forEach(x=>{if(x.type!=='gallery')return;x.items.forEach(g=>{if((g.with||[]).includes(c.id))out.push({g,o,x})})})});return out}
+const withLine=g=>{const ns=(g.with||[]).map(id=>C(id)).filter(Boolean);return ns.length?`<p class="gw">同框：${ns.map(x=>`<a href="#c-${x.id}">${esc(x.name)}</a>`).join('、')}</p>`:''};
+function charPick(sel,ownerId){const set=new Set(sel||[]),others=S.chars.filter(o=>o.id!==ownerId);if(!others.length)return '<p class="note" style="margin:0">還沒有其他角色可以勾選。</p>';
+ const ow=(C(ownerId)||{}).worldId,ord=[...others.filter(o=>o.worldId===ow),...others.filter(o=>o.worldId!==ow)],multi=new Set(S.chars.map(c=>c.worldId)).size>1;
+ return `<div class="cpick" data-cp>${ord.map(o=>`<button type="button" class="chip" data-cid="${o.id}" aria-pressed="${set.has(o.id)}">${esc(o.name)}${multi&&o.worldId!==ow?`<small>${esc((wOf(o.worldId)||{}).name||'')}</small>`:''}</button>`).join('')}</div>`}
+const pickedIds=root=>[...root.querySelectorAll('.chip[aria-pressed=true]')].map(b=>b.dataset.cid);
+document.addEventListener('click',e=>{const b=e.target.closest('.cpick .chip');if(!b)return;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));const d=b.closest('details.wsel');if(d){const n=d.querySelectorAll('.chip[aria-pressed=true]').length;d.querySelector('summary span').textContent=n?' '+n+' 位':''}});
+function cGal(c,t){const sh=sharedFor(c,t),artists=new Set(t.items.concat(sh.map(x=>x.g)).map(g=>g.artist).filter(Boolean));
+ return `${EDIT?`<div class="dz" data-drop="gal" data-p="${c.id}" data-t="${t.id}">`:''}<div class="sec-h">${H(c,t)}${E(`<div class="row"><button class="btn" data-act="addGal" data-p="${c.id}" data-t="${t.id}">${ic('plus')}新增一張</button><button class="btn pri" data-act="batchGal" data-p="${c.id}" data-t="${t.id}">${ic('img')}批量上傳</button></div>`)}</div>${E('<p class="note">可以一次選很多張，也可以直接把圖片拖進這一區。</p>')}${t.items.length+sh.length?`<p class="note">${t.items.length+sh.length} 張作品${artists.size?`，來自 ${artists.size} 位繪師`:''}。點圖可放大。</p>`:''}
+ ${t.items.length?`<div class="mas" data-sort="Gal" data-p="${c.id}" data-t="${t.id}">${t.items.map(g=>{const u=safeUrl(g.link);return `<figure class="gi" data-sid="${g.id}"><img ${IM(g.img)} alt="${esc(g.artist?c.name+'，繪師 '+g.artist:c.name)}" loading="lazy" decoding="async" draggable="false" data-zoom data-group="gal${t.id}" data-cap="${esc(galCap(g))}"><figcaption class="cr"><span>${g.artist?`<b>${esc(g.artist)}</b>`:''}${g.artist&&g.date?' · ':''}${esc(g.date||'')}</span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="繪師連結">${ic('link')}</a>`:''}</figcaption>${g.note?`<p class="gn">${esc(g.note)}</p>`:''}${withLine(g)}${E(`<div class="row" style="justify-content:flex-end">${ctl('Gal',c.id,g.id,{t:t.id})}</div>`)}</figure>`}).join('')}</div>`:(sh.length?'':empty('還沒有圖片。',EDIT?`<button class="btn pri" data-act="batchGal" data-p="${c.id}" data-t="${t.id}">${ic('img')}選擇圖片（可多選）</button>`:''))}${sh.length?`<h3 class="gsh">與其他角色同框</h3><div class="mas">${sh.map(({g,o,x})=>{const u=safeUrl(g.link);return `<figure class="gi"><img ${IM(g.img)} alt="${esc(o.name+' 的圖庫')}" loading="lazy" decoding="async" draggable="false" data-zoom data-group="gal${t.id}" data-cap="${esc(galCap(g))}"><figcaption class="cr"><span>${g.artist?`<b>${esc(g.artist)}</b>`:''}${g.artist&&g.date?' · ':''}${esc(g.date||'')}</span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="繪師連結">${ic('link')}</a>`:''}</figcaption>${g.note?`<p class="gn">${esc(g.note)}</p>`:''}${withLine(g)}<p class="gw">收錄自 <a href="#c-${o.id}-${x.id}">${esc(o.name)}</a>${EDIT?'（要修改請到他的圖庫）':''}</p></figure>`}).join('')}</div>`:''}${EDIT?'</div>':''}`}
 const excerpt=s=>String(s||'').replace(/^## .*$/gm,'').replace(/^>\s?/gm,'').replace(/[*~]|^-{3,}$/gm,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\s+/g,' ').trim().slice(0,90);
 function cArts(c,t,item){const a=item&&t.items.find(x=>x.id===item);if(a)return artView(c,t,a);
  return `<div class="sec-h">${H(c,t)}${E(`<button class="btn pri" data-act="addArt" data-p="${c.id}" data-t="${t.id}">${ic('plus')}寫新文章</button>`)}</div>
@@ -686,8 +700,8 @@ function pvForm({cid,vid,wid,pid}){let c=cid?C(cid):null;const w=W(c?c.worldId:w
  modal({title:v?'編輯 Paro 版本':'新增 Paro 版本',body:csel+fld('分支',`<select name="paroId">${w.paros.map(p=>`<option value="${p.id}" ${cur===p.id?'selected':''}>${esc(paroPath(w,p.id))}</option>`).join('')}</select>`)+fld('這個版本的名字或身分',inp('title',v?.title||'',c?c.name:'留空就用角色名字'))+fldD('圖片',imgFA('img',v?.img,1800,v))+fld('簡介',ta('summary',v?.summary||'',4))+fld('不同的設定',ta('fields',(v?.fields||[]).map(f=>f.label+'：'+f.value).join('\n'),4,'每行一項，例如\n職業：高中生\n年齡：17'),'格式：欄位：內容'),
  onOk:f=>{const x=vals(f);const cc=c||C(x.cid);if(!cc)return false;const fields=x.fields.split('\n').map(l=>{const m=/^\s*([^:：]+)[:：]\s*(.*)$/.exec(l);return m?{label:m[1].trim(),value:m[2].trim()}:null}).filter(Boolean);const d={paroId:x.paroId,title:x.title.trim(),img:x.img,summary:x.summary,fields,...artOf(x,'img')};if(v)Object.assign(v,d);else cc.paros.push({id:uid(),...d});save();render()}})}
 function galForm(cid,tid,gid){const t=tabOf(cid,tid),g=gid?t.items.find(x=>x.id===gid):null;
- modal({title:g?'編輯圖片':'新增圖片',body:fldD('圖片',imgF('img',g?.img,2400))+'<div class="g2">'+fld('繪師',inp('artist',g?.artist||''))+fld('日期',inp('date',g?.date||'','例如：2026-05'))+'</div>'+fld('繪師連結',inp('link',g?.link||'','https://…'),'會顯示在圖片右下角')+fld('備註',inp('note',g?.note||'','例如：生日賀圖、私人委託')),
- onOk:f=>{const v=vals(f);if(!need(v.img,'請選擇圖片'))return false;const d={img:v.img,artist:v.artist.trim(),date:v.date.trim(),link:safeUrl(v.link),note:v.note.trim()};if(v.link.trim()&&!d.link){toast('連結需以 http:// 或 https:// 開頭');return false}if(g)Object.assign(g,d);else t.items.unshift({id:uid(),...d});save();render()}})}
+ modal({title:g?'編輯圖片':'新增圖片',body:fldD('圖片',imgF('img',g?.img,2400))+'<div class="g2">'+fld('繪師',inp('artist',g?.artist||''))+fld('日期',inp('date',g?.date||'','例如：2026-05'))+'</div>'+fld('繪師連結',inp('link',g?.link||'','https://…'),'會顯示在圖片右下角')+fld('備註',inp('note',g?.note||'','例如：生日賀圖、私人委託'))+fldD('同框的角色',charPick(g?.with,cid),'勾選後，這張圖也會出現在他們的圖庫裡'),
+ onOk:f=>{const v=vals(f);if(!need(v.img,'請選擇圖片'))return false;const d={img:v.img,artist:v.artist.trim(),date:v.date.trim(),link:safeUrl(v.link),note:v.note.trim(),with:pickedIds(f)};if(v.link.trim()&&!d.link){toast('連結需以 http:// 或 https:// 開頭');return false}if(g)Object.assign(g,d);else t.items.unshift({id:uid(),...d});save();render()}})}
 function artForm(cid,tid,aid){const t=tabOf(cid,tid),a=aid?t.items.find(x=>x.id===aid):null;
  modal({title:a?'編輯文章':'寫新文章',body:fld('標題',inp('title',a?.title||''))+fld('日期',inp('date',a?a.date:today()))+fldD('封面圖（可不放）',imgFA('cover',a?.cover,2000,a))+fld('內文',ta('body',a?.body||'',16),MDHINT),
  onOk:f=>{const v=vals(f);if(!need(v.title,'請填寫標題'))return false;const d={title:v.title.trim(),date:v.date.trim(),cover:v.cover,body:v.body,...artOf(v,'cover')};if(a){Object.assign(a,d);save();render()}else{const x={id:uid(),...d};t.items.unshift(x);save();go(`c-${cid}-${tid}-${x.id}`)}}})}
@@ -723,13 +737,14 @@ async function galBatch(cid,tid,fs){const t=tabOf(cid,tid);if(!t)return;const im
  const known=[...new Set(S.chars.flatMap(c=>c.tabs.flatMap(x=>x.type==='gallery'?x.items.map(g=>g.artist):[])).concat(S.chars.flatMap(c=>c.refs.map(x=>x.artist))).filter(Boolean))];
  const el=modal({title:`新增 ${imgs.length} 張圖片`,ok:`加入 ${imgs.length} 張`,wide:true,body:`<datalist id="oc-artists">${known.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
  <div class="ball"><span class="note" style="margin:0">一次填給全部</span><input data-all="artist" list="oc-artists" placeholder="繪師" aria-label="全部的繪師"><input data-all="date" placeholder="日期" aria-label="全部的日期"><button type="button" class="btn sm" data-apply>套用到全部</button></div>
- <p class="note" style="margin:0">每張都可以分開填繪師；不要的圖按右邊的 ✕ 移除。</p>
- <div class="blist">${imgs.map((u,i)=>`<div class="bitem" data-i="${i}"><img src="${u}" alt="第 ${i+1} 張"><div class="bf"><div class="g2"><input name="artist_${i}" list="oc-artists" placeholder="繪師" aria-label="第 ${i+1} 張的繪師"><input name="date_${i}" placeholder="日期，例如 2026-05" aria-label="第 ${i+1} 張的日期"></div><input name="link_${i}" placeholder="繪師連結 https://（選填）" aria-label="第 ${i+1} 張的繪師連結"><input name="note_${i}" placeholder="備註（選填）" aria-label="第 ${i+1} 張的備註"></div><button type="button" class="ib sm" data-brm aria-label="移除第 ${i+1} 張" title="不要這張">${ic('x')}</button></div>`).join('')}</div>`,
- onOk:f=>{const v=vals(f),items=[];let bad=false;$$('.bitem',f).forEach(b=>{const i=b.dataset.i,raw=(v['link_'+i]||'').trim(),link=safeUrl(raw);if(raw&&!link)bad=true;items.push({id:uid(),img:imgs[i],artist:(v['artist_'+i]||'').trim(),date:(v['date_'+i]||'').trim(),link,note:(v['note_'+i]||'').trim()})});
+ <details class="wsel" data-all-with><summary>這批圖全部都有的角色<span></span></summary>${charPick([],cid)}</details>
+ <p class="note" style="margin:0">每張都可以分開填繪師和同框角色；不要的圖按右邊的 ✕ 移除。</p>
+ <div class="blist">${imgs.map((u,i)=>`<div class="bitem" data-i="${i}"><img src="${u}" alt="第 ${i+1} 張"><div class="bf"><div class="g2"><input name="artist_${i}" list="oc-artists" placeholder="繪師" aria-label="第 ${i+1} 張的繪師"><input name="date_${i}" placeholder="日期，例如 2026-05" aria-label="第 ${i+1} 張的日期"></div><input name="link_${i}" placeholder="繪師連結 https://（選填）" aria-label="第 ${i+1} 張的繪師連結"><input name="note_${i}" placeholder="備註（選填）" aria-label="第 ${i+1} 張的備註"><details class="wsel"><summary>同框角色<span></span></summary>${charPick([],cid)}</details></div><button type="button" class="ib sm" data-brm aria-label="移除第 ${i+1} 張" title="不要這張">${ic('x')}</button></div>`).join('')}</div>`,
+ onOk:f=>{const v=vals(f),items=[];let bad=false;$$('.bitem',f).forEach(b=>{const i=b.dataset.i,raw=(v['link_'+i]||'').trim(),link=safeUrl(raw);if(raw&&!link)bad=true;items.push({id:uid(),img:imgs[i],artist:(v['artist_'+i]||'').trim(),date:(v['date_'+i]||'').trim(),link,note:(v['note_'+i]||'').trim(),with:pickedIds(b)})});
   if(bad){toast('連結需以 http:// 或 https:// 開頭');return false}if(!items.length)return;t.items.unshift(...items);save();render();toast(`已加入 ${items.length} 張圖片`)}});
  const upd=()=>{const n=$$('.bitem',el).length;el.querySelector('h2').textContent=`新增 ${n} 張圖片`;el.querySelector('[type=submit]').textContent=`加入 ${n} 張`};
  el.addEventListener('click',e=>{const rm=e.target.closest('[data-brm]');if(rm){rm.closest('.bitem').remove();upd();return}
-  if(e.target.closest('[data-apply]')){let any=false;['artist','date'].forEach(k=>{const val=el.querySelector(`[data-all=${k}]`).value.trim();if(val){any=true;$$(`input[name^="${k}_"]`,el).forEach(x=>x.value=val)}});toast(any?'已套用，還是可以每張再改':'先在上面填繪師或日期')}})}
+  if(e.target.closest('[data-apply]')){let any=false;['artist','date'].forEach(k=>{const val=el.querySelector(`[data-all=${k}]`).value.trim();if(val){any=true;$$(`input[name^="${k}_"]`,el).forEach(x=>x.value=val)}});const aw=el.querySelector('[data-all-with]'),ids=aw?pickedIds(aw):[];if(ids.length){any=true;$$('.bitem',el).forEach(b=>{ids.forEach(id=>{const c=b.querySelector(`.chip[data-cid="${id}"]`);if(c)c.setAttribute('aria-pressed','true')});const d=b.querySelector('details.wsel'),n=pickedIds(b).length;if(d)d.querySelector('summary span').textContent=n?' '+n+' 位':''})}toast(any?'已套用，還是可以每張再改':'先在上面填繪師、日期或勾角色')}})}
 let dzT;
 document.addEventListener('dragover',e=>{if(!EDIT||!e.dataTransfer||![...e.dataTransfer.types].includes('Files'))return;const z=e.target.closest&&e.target.closest('[data-drop]');if(!z)return;e.preventDefault();e.dataTransfer.dropEffect='copy';$$('.dz.dropping').forEach(x=>x!==z&&x.classList.remove('dropping'));z.classList.add('dropping');clearTimeout(dzT);dzT=setTimeout(()=>z.classList.remove('dropping'),150)});
 document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(!EDIT||!z||!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();z.classList.remove('dropping');const fs=[...e.dataTransfer.files];if(z.dataset.drop==='gal')galBatch(z.dataset.p,z.dataset.t,fs);else if(z.dataset.drop==='ref')addRefs(z.dataset.p,fs)});
@@ -803,7 +818,7 @@ function genericDel(kind,d){const a=LIST[kind](d),x=a.find(y=>y.id===d.id);if(!x
   if(kind==='Art'&&R.item===x.id)return go(`c-${d.p}-${d.t}`);render()};
  if((kind==='Fld'&&!String(x.value).trim())||kind==='Tf')return run();
  confirmBox(`刪除${NAMES[kind]}？`,kind==='Paro'?'它的子分支會接到上一層，角色在這個分支的版本會一併刪除。':'刪除後無法復原。',run)}
-function removeChars(ids){S.chars=S.chars.filter(c=>!ids.has(c.id));S.chars.forEach(c=>c.relations=c.relations.filter(r=>!ids.has(r.to)));S.worlds.forEach(w=>w.events.forEach(e=>e.chars=e.chars.filter(x=>!ids.has(x))))}
+function removeChars(ids){S.chars=S.chars.filter(c=>!ids.has(c.id));S.chars.forEach(c=>c.tabs.forEach(t=>{if(t.type==='gallery')t.items.forEach(g=>{g.with=(g.with||[]).filter(x=>!ids.has(x))})}));S.chars.forEach(c=>c.relations=c.relations.filter(r=>!ids.has(r.to)));S.worlds.forEach(w=>w.events.forEach(e=>e.chars=e.chars.filter(x=>!ids.has(x))))}
 const A={
  toggleEdit(){EDIT=!EDIT;try{localStorage.setItem('oc-edit',EDIT?'1':'0')}catch(e){}render()},
  addWorld(){worldForm()},editWorld(d){worldForm(W(d.id))},
@@ -874,7 +889,7 @@ function art(seed,moon){let r=seed;const rnd=()=>(r=(r*9301+49297)%233280)/23328
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s+'</svg>')}
 function sample(){const f=(l,v,long)=>({id:uid(),label:l,value:v,long:!!long});
  const w1='wmist',w2='wash',c1='cshen',c2='celin',c3='craven',c4='cista',p1='pmodern',p2='pschool',p3='pcafe',p4='pvillain',p5='pclub';
- return {sample:true,site:{title:'OC 檔案館',subtitle:'我的原創世界與角色們，設定、委託圖和他們之間的故事。',accent:'#d7263d',theme:'auto'},
+ return {sample:true,site:{title:'OC 檔案館',subtitle:'我的原創世界與角色們，設定、圖庫和他們之間的故事。',accent:'#d7263d',theme:'auto'},
  templates:[{id:'tbasic',name:'基本資料',fields:['本名','別名','年齡','生日','身高','種族','職業','喜歡','討厭'].map(l=>({id:uid(),label:l,long:false})).concat(['外貌','性格','背景故事','能力','備註'].map(l=>({id:uid(),label:l,long:true})))},{id:'tsimple',name:'簡易設定',fields:[{id:uid(),label:'年齡',long:false},{id:uid(),label:'性別',long:false},{id:uid(),label:'身高',long:false},{id:uid(),label:'性格',long:true},{id:uid(),label:'簡介',long:true}]}],
  worlds:[{id:w1,name:'霧港',tagline:'終年被霧籠罩的港口城市，唯一的方向是燈塔。',cover:art(7,true),desc:'霧港位於大陸最西端的海灣，一年之中只有不到十天看得見天空。城市沿著懸崖層層向上搭建，居民靠鐘聲和燈塔的光辨認方向。\n\n霧本身被認為有記憶：在霧裡說出口的話，會在多年後於某個巷口重新被聽見。',
   sections:[{id:uid(),title:'地理',body:'下城是碼頭與倉庫，中城是商會與事務所，上城住著舊貴族。三座燈塔分別位在北岬、港口與上城鐘樓。'},{id:uid(),title:'霧語',body:'少數人能聽懂霧中殘留的聲音，被稱為「霧語者」。這種能力通常在大霧之夜後覺醒，且無法主動控制。'}],
