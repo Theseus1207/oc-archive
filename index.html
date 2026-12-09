@@ -288,7 +288,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;-webkit-user-select:none;u
 .lkh{margin:32px 0 14px;font:700 16px/1.4 var(--sans);color:var(--mut)}
 .pof{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:14px;color:var(--mut)}.pof svg.i{width:15px;height:15px;color:var(--ac)}.pof a{color:var(--ink);font-weight:500}
 .pchk{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px}.pchk input{width:18px;height:18px;accent-color:var(--ac)}
-.pofw{display:grid;gap:14px;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px}
+.pofw[hidden]{display:none}.pofw{display:grid;gap:14px;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px}
 .mav{display:flex;padding-left:5px}.mav>span{width:20px;height:20px;border-radius:50%;overflow:hidden;margin-left:-5px;border:1.5px solid var(--card);flex:none}.mav img{width:100%;height:100%;object-fit:cover;display:block}
 
 .phead{padding-bottom:12px}
@@ -516,11 +516,12 @@ function wGraph(w,cs){const ids=new Set(cs.map(c=>c.id)),edges=[];
 function paroKids(w,p){return w.paros.filter(x=>(w.paros.some(y=>y.id===x.parent)?x.parent:'')===p)}
 function paroAnc(w,p){const out=[];let q=w.paros.find(x=>x.id===p.parent),g=0;while(q&&g++<20){out.unshift(q);const par=q.parent;q=w.paros.find(x=>x.id===par)}return out}
 function paroPath(w,pid){const p=w.paros.find(x=>x.id===pid);return p?[...paroAnc(w,p),p].map(x=>x.name).join(' › '):''}
-const lnkOf=c=>c&&c.paroOf&&c.paroOf!==c.id?C(c.paroOf):null;
-const linksTo=cid=>S.chars.filter(x=>x.id!==cid&&x.paroOf===cid);
+const lnkOf=c=>c&&c.paroOf&&c.paroOf!==(c.cid||c.id)?C(c.paroOf):null;
+const links=()=>{const out=S.chars.slice();S.chars.forEach(c=>{const cw=W(c.worldId);c.paros.forEach(v=>{if(v.paroOf&&v.paroOf!==c.id)out.push({_v:1,id:'v:'+v.id,cid:c.id,worldId:c.worldId,paroOf:v.paroOf,paroUnder:v.paroUnder||'',name:v.title||c.name,avatar:v.img||c.avatar,subtitle:cw?paroPath(cw,v.paroId):'',href:`#p-${c.worldId}-${v.paroId}`,paros:[]})})});return out};
+const linksTo=cid=>links().filter(x=>x.id!==cid&&x.paroOf===cid);
 const chainW=cid=>{const out=[],seen=new Set();let c=C(cid);while(c&&!seen.has(c.id)){seen.add(c.id);if(!out.includes(c.worldId))out.push(c.worldId);c=lnkOf(c)}return out};
 const uW=x=>{if(!x.paroUnder)return '';const w=S.worlds.find(w=>w.paros.some(p=>p.id===x.paroUnder));return w&&lnkOf(x)&&chainW(x.paroOf).includes(w.id)?w.id:''};
-const linkedIn=w=>S.chars.filter(x=>{const o=lnkOf(x);if(!o||x.worldId===w.id)return false;const u=uW(x);return u?u===w.id:o.worldId===w.id});
+const linkedIn=w=>links().filter(x=>{const o=lnkOf(x);if(!o||x.worldId===w.id)return false;const u=uW(x);return u?u===w.id:o.worldId===w.id});
 const linkUnder=(w,x)=>x.paroUnder&&w.paros.some(p=>p.id===x.paroUnder)?x.paroUnder:'';
 const versOf=(w,pid)=>{const a=S.chars.filter(c=>c.paros.some(v=>v.paroId===pid));linkedIn(w).forEach(x=>{if(linkUnder(w,x)===pid&&!a.includes(x))a.push(x)});return a};
 const extNodes=w=>{const g=new Map();linkedIn(w).filter(x=>!linkUnder(w,x)).forEach(x=>{if(!g.has(x.worldId))g.set(x.worldId,[]);g.get(x.worldId).push(x)});return [...g].filter(([wid])=>W(wid)).map(([wid,cs])=>({id:'@'+wid,ext:true,wid,name:W(wid).name,cs,seen:new Set([w.id,wid])}))};
@@ -529,14 +530,14 @@ const grpW=xs=>{const g=new Map();xs.forEach(x=>{if(!g.has(x.worldId))g.set(x.wo
 function remoteNodes(wid,cs,seen,under){const rw=W(wid);if(!rw)return [];const ids=new Set(cs.map(c=>c.id)),rel=new Set();
  rw.paros.forEach(p=>{if(cs.some(c=>c.paros.some(v=>v.paroId===p.id))){rel.add(p.id);paroAnc(rw,p).forEach(a=>rel.add(a.id))}});
  const out=paroKids(rw,under).filter(p=>rel.has(p.id)).map(p=>({id:'~'+wid+p.id,rb:true,wid,pid:p.id,name:p.name,desc:p.desc,cs,seen}));
- const ch=S.chars.filter(x=>ids.has(x.paroOf)&&!ids.has(x.id)&&!seen.has(x.worldId)&&(!uW(x)||uW(x)===wid)&&((x.paroUnder&&rel.has(x.paroUnder))?x.paroUnder:'')===under);
+ const ch=links().filter(x=>ids.has(x.paroOf)&&!ids.has(x.id)&&!seen.has(x.worldId)&&(!uW(x)||uW(x)===wid)&&((x.paroUnder&&rel.has(x.paroUnder))?x.paroUnder:'')===under);
  return out.concat([...grpW(ch)].filter(([k])=>W(k)).map(([k,xs])=>({id:'@'+k,ext:true,wid:k,name:W(k).name,cs:xs,seen:new Set([...seen,k])})))}
 function kidsOf(w,p){if(!p)return rootKids(w);if(p.ext)return remoteNodes(p.wid,p.cs,p.seen,'');if(p.rb)return remoteNodes(p.wid,p.cs,p.seen,p.pid);
  let extra=[];grpW(linkedIn(w).filter(x=>linkUnder(w,x)===p.id)).forEach((xs,k)=>{extra=extra.concat(remoteNodes(k,xs,new Set([w.id,k]),''))});
  return paroKids(w,p.id).concat(extra)}
-function linksDeep(cid){const out=[],seen=new Set([cid]),q=[cid];while(q.length){const id=q.shift();S.chars.forEach(x=>{if(x.paroOf===id&&!seen.has(x.id)){seen.add(x.id);out.push(x);q.push(x.id)}})}return out}
+function linksDeep(cid){const out=[],seen=new Set([cid]),q=[cid],all=links();while(q.length){const id=q.shift();all.forEach(x=>{if(x.paroOf===id&&!seen.has(x.id)&&x.cid!==cid){seen.add(x.id);out.push(x);if(!x._v)q.push(x.id)}})}return out}
 const extHtml=(n,st)=>n.p.rb?(()=>{const p=n.p,rw=W(p.wid),vs=p.cs.filter(c=>c.paros.some(v=>v.paroId===p.pid));return `<a class="pn ext" href="#p-${p.wid}-${p.pid}" ${st} title="${esc(p.desc||'')}"><b><span class="nm">${esc(p.name)}</span><span class="lki">${ic('link')}</span></b><small>${mav(vs)}${esc(rw?rw.name:'')}</small></a>`})():`<a class="pn ext" href="#w-${n.p.wid}" ${st} title="前往「${esc(n.p.name)}」"><b><span class="nm">${esc(n.p.name)}</span><span class="lki">${ic('link')}</span></b><small>${mav(n.p.cs)}${esc(n.p.cs.map(c=>c.name).join('、'))}</small></a>`;
-function lkCards(list){return list.length?`<div class="lks">${list.map(x=>{const xw=W(x.worldId);return `<a class="lk" href="#c-${x.id}"><span class="av">${pic(x.avatar,x.name)}</span><span class="t"><b>${esc(x.name)}</b><small>${esc(xw?xw.name:'')}${x.subtitle?' · '+esc(x.subtitle):''}</small></span>${ic('link')}</a>`}).join('')}</div>`:''}
+function lkCards(list){return list.length?`<div class="lks">${list.map(x=>{const xw=W(x.worldId);return `<a class="lk" href="${x.href||'#c-'+x.id}"><span class="av">${pic(x.avatar,x.name)}</span><span class="t"><b>${esc(x.name)}</b><small>${esc(xw?xw.name:'')}${x.subtitle?' · '+esc(x.subtitle):''}</small></span>${ic('link')}</a>`}).join('')}</div>`:''}
 function paroTreeV(w){const IN=26,NH=56,RH=68,Wt=Math.max(260,Math.min(innerWidth,600)-32);const rows=[];
  const walk=(p,depth,parentRow)=>{const n={p,depth,row:rows.length,parentRow};rows.push(n);if(depth<12)kidsOf(w,p).forEach(k=>walk(k,depth+1,n.row))};walk(null,0,-1);
  const X=n=>n.depth*IN,Y=n=>n.row*RH,Ht=rows.length*RH-(RH-NH);let paths='';
@@ -703,11 +704,11 @@ const need=(v,msg)=>{if(!String(v||'').trim()){toast(msg);return false}return tr
 function worldForm(w){const n=!w;modal({title:n?'新增世界觀':'封面與總覽',
  body:fld('名稱',inp('name',w?.name||'','例如：霧港'))+fld('一句話介紹',inp('tagline',w?.tagline||''))+fldD('封面圖',imgFA('cover',w?.cover,2000,w),'建議使用橫式圖片')+fld('世界總覽',ta('desc',w?.desc||'',6),'空一行會分成新段落；細節可以在「世界設定」分頁分段新增'),
  onOk:f=>{const v=vals(f);if(!need(v.name,'請填寫名稱'))return false;if(n){w={id:uid(),sections:[],paros:[],events:[]};S.worlds.push(w)}Object.assign(w,{name:v.name.trim(),tagline:v.tagline.trim(),cover:v.cover,desc:v.desc},artOf(v,'cover'));save();n?go('w-'+w.id):render()}})}
-function pofFld(c){const others=S.chars.filter(x=>!c||x.id!==c.id),cur=c?.paroOf||'',cws=cur&&C(cur)?chainW(cur):[];
+function pofFld(c,lbl){const others=S.chars.filter(x=>!c||x.id!==c.id),cur=c?.paroOf||'',cws=cur&&C(cur)?chainW(cur):[];
  if(!others.length)return '';
  const osel=`<select name="paroOf"><option value="">選擇角色…</option>${S.worlds.map(w=>{const cs=others.filter(x=>x.worldId===w.id);return cs.length?`<optgroup label="${esc(w.name)}">${cs.map(x=>`<option value="${x.id}" data-w="${chainW(x.id).join(' ')}" ${cur===x.id?'selected':''}>${esc(x.name)}${lnkOf(x)?'（'+esc(chainW(x.id).slice(1).map(i=>W(i)?W(i).name:'').join(' › '))+' 的 Paro）':''}</option>`).join('')}</optgroup>`:''}).join('')}</select>`;
  const usel=`<select name="paroUnder"><option value="">新分支（用這個角色的世界觀名稱）</option>${S.worlds.map(w=>w.paros.map(p=>`<option value="${p.id}" data-w="${w.id}" ${cws.includes(w.id)?'':'hidden'} ${c?.paroUnder===p.id?'selected':''}>併入「${esc(w.name)}」的分支：${esc(paroPath(w,p.id))}</option>`).join('')).join('')}</select>`;
- return `<div class="fl pofbox"><label class="pchk"><input type="checkbox" name="isParo" ${cur?'checked':''}><span>這是另一個世界觀某個角色的 Paro</span></label><div class="pofw" ${cur?'':'hidden'}>${fld('本體是誰',osel,'會出現在那個角色的 Paro 分頁，也會出現在那個世界觀的 Paro 分支樹')}${fld('在那邊的分支樹顯示成',usel,'可以併進本體那條線上任何一個世界觀的分支，包括最上層的主樹')}</div></div>`}
+ return `<div class="fl pofbox"><label class="pchk"><input type="checkbox" name="isParo" ${cur?'checked':''}><span>${lbl||'這是另一個世界觀某個角色的 Paro'}</span></label><div class="pofw" ${cur?'':'hidden'}>${fld('本體是誰',osel,'會出現在那個角色的 Paro 分頁，也會出現在那個世界觀的 Paro 分支樹')}${fld('在那邊的分支樹顯示成',usel,'可以併進本體那條線上任何一個世界觀的分支，包括最上層的主樹')}</div></div>`}
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='isParo'){const w=t.closest('.pofbox').querySelector('.pofw');w.hidden=!t.checked}
  else if(t.name==='paroOf'&&t.closest('.pofbox')){const o=t.selectedOptions[0],ws=o&&o.dataset.w?o.dataset.w.split(' '):[],u=t.closest('.pofbox').querySelector('select[name=paroUnder]');[...u.options].forEach(x=>{if(x.dataset.w)x.hidden=!ws.includes(x.dataset.w)});if(u.selectedOptions[0]&&u.selectedOptions[0].hidden)u.value=''}});
 function charForm(c,wid){const n=!c;
@@ -736,8 +737,8 @@ function pvForm({cid,vid,wid,pid}){let c=cid?C(cid):null;const w=W(c?c.worldId:w
  if(!c){const cs=charsOf(w.id).filter(o=>!o.paros.some(x=>x.paroId===pid));if(!cs.length){toast(charsOf(w.id).length?'這個世界觀的角色都已經在這個分支了':'這個世界觀還沒有角色');return}}
  const csel=c?'':fld('角色',`<select name="cid">${charsOf(w.id).filter(o=>!o.paros.some(x=>x.paroId===pid)).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select>`);
  const cur=v?v.paroId:pid;
- modal({title:v?'編輯 Paro 版本':'新增 Paro 版本',body:csel+fld('分支',`<select name="paroId">${w.paros.map(p=>`<option value="${p.id}" ${cur===p.id?'selected':''}>${esc(paroPath(w,p.id))}</option>`).join('')}</select>`)+fld('這個版本的名字或身分',inp('title',v?.title||'',c?c.name:'留空就用角色名字'))+fldD('圖片',imgFA('img',v?.img,1800,v))+fld('簡介',ta('summary',v?.summary||'',4))+fld('不同的設定',ta('fields',(v?.fields||[]).map(f=>f.label+'：'+f.value).join('\n'),4,'每行一項，例如\n職業：高中生\n年齡：17'),'格式：欄位：內容'),
- onOk:f=>{const x=vals(f);const cc=c||C(x.cid);if(!cc)return false;const fields=x.fields.split('\n').map(l=>{const m=/^\s*([^:：]+)[:：]\s*(.*)$/.exec(l);return m?{label:m[1].trim(),value:m[2].trim()}:null}).filter(Boolean);const d={paroId:x.paroId,title:x.title.trim(),img:x.img,summary:x.summary,fields,...artOf(x,'img')};if(v)Object.assign(v,d);else cc.paros.push({id:uid(),...d});save();render()}})}
+ modal({title:v?'編輯 Paro 版本':'新增 Paro 版本',body:csel+fld('分支',`<select name="paroId">${w.paros.map(p=>`<option value="${p.id}" ${cur===p.id?'selected':''}>${esc(paroPath(w,p.id))}</option>`).join('')}</select>`)+fld('這個版本的名字或身分',inp('title',v?.title||'',c?c.name:'留空就用角色名字'))+fldD('圖片',imgFA('img',v?.img,1800,v))+pofFld(c?{id:c.id,paroOf:v?.paroOf||'',paroUnder:v?.paroUnder||''}:null,'這個版本也是另一個角色的 Paro（併進那邊的分支樹）')+fld('簡介',ta('summary',v?.summary||'',4))+fld('不同的設定',ta('fields',(v?.fields||[]).map(f=>f.label+'：'+f.value).join('\n'),4,'每行一項，例如\n職業：高中生\n年齡：17'),'格式：欄位：內容'),
+ onOk:f=>{const x=vals(f);const cc=c||C(x.cid);if(!cc)return false;const fields=x.fields.split('\n').map(l=>{const m=/^\s*([^:：]+)[:：]\s*(.*)$/.exec(l);return m?{label:m[1].trim(),value:m[2].trim()}:null}).filter(Boolean);const d={paroId:x.paroId,paroOf:x.isParo&&x.paroOf&&x.paroOf!==cc.id?x.paroOf:'',paroUnder:x.isParo&&x.paroOf?(x.paroUnder||''):'',title:x.title.trim(),img:x.img,summary:x.summary,fields,...artOf(x,'img')};if(v)Object.assign(v,d);else cc.paros.push({id:uid(),...d});save();render()}})}
 function galForm(cid,tid,gid){const t=tabOf(cid,tid),g=gid?t.items.find(x=>x.id===gid):null;
  modal({title:g?'編輯圖片':'新增圖片',body:fldD('圖片',imgF('img',g?.img,2400))+'<div class="g2">'+fld('繪師',inp('artist',g?.artist||''))+fld('日期',inp('date',g?.date||'','例如：2026-05'))+'</div>'+fld('繪師連結',inp('link',g?.link||'','https://…'),'會顯示在圖片右下角')+fld('備註',inp('note',g?.note||'','例如：生日賀圖、私人委託'))+fldD('同框的角色',charPick(g?.with,cid),'勾選後，這張圖也會出現在他們的圖庫裡'),
  onOk:f=>{const v=vals(f);if(!need(v.img,'請選擇圖片'))return false;const d={img:v.img,artist:v.artist.trim(),date:v.date.trim(),link:safeUrl(v.link),note:v.note.trim(),with:pickedIds(f)};if(v.link.trim()&&!d.link){toast('連結需以 http:// 或 https:// 開頭');return false}if(g)Object.assign(g,d);else t.items.unshift({id:uid(),...d});save();render()}})}
@@ -851,13 +852,13 @@ document.addEventListener('dragstart',e=>{if(EDIT&&e.target.closest&&e.target.cl
 /* ---------- actions ---------- */
 function genericDel(kind,d){const a=LIST[kind](d),x=a.find(y=>y.id===d.id);if(!x)return;
  const run=()=>{const i=a.indexOf(x);if(i<0)return;
-  if(kind==='Paro'){a.forEach(y=>{if(y.parent===x.id)y.parent=x.parent||''});S.chars.forEach(c=>{if(c.paroUnder===x.id)c.paroUnder=''});S.chars.forEach(c=>c.paros=c.paros.filter(v=>v.paroId!==x.id))}
+  if(kind==='Paro'){a.forEach(y=>{if(y.parent===x.id)y.parent=x.parent||''});S.chars.forEach(c=>{if(c.paroUnder===x.id)c.paroUnder='';c.paros.forEach(v=>{if(v.paroUnder===x.id)v.paroUnder=''})});S.chars.forEach(c=>c.paros=c.paros.filter(v=>v.paroId!==x.id))}
   a.splice(i,1);save();
   if(kind==='Paro'&&R.v==='paro'&&R.pid===x.id)return go('w-'+d.p+'-paro');
   if(kind==='Art'&&R.item===x.id)return go(`c-${d.p}-${d.t}`);render()};
  if((kind==='Fld'&&!String(x.value).trim())||kind==='Tf')return run();
  confirmBox(`刪除${NAMES[kind]}？`,kind==='Paro'?'它的子分支會接到上一層，角色在這個分支的版本會一併刪除。':'刪除後無法復原。',run)}
-function removeChars(ids){S.chars=S.chars.filter(c=>!ids.has(c.id));S.chars.forEach(c=>{if(ids.has(c.paroOf)){c.paroOf='';c.paroUnder=''}});S.chars.forEach(c=>c.tabs.forEach(t=>{if(t.type==='gallery')t.items.forEach(g=>{g.with=(g.with||[]).filter(x=>!ids.has(x))})}));S.chars.forEach(c=>c.relations=c.relations.filter(r=>!ids.has(r.to)));S.worlds.forEach(w=>w.events.forEach(e=>e.chars=e.chars.filter(x=>!ids.has(x))))}
+function removeChars(ids){S.chars=S.chars.filter(c=>!ids.has(c.id));S.chars.forEach(c=>{if(ids.has(c.paroOf)){c.paroOf='';c.paroUnder=''}c.paros.forEach(v=>{if(ids.has(v.paroOf)){v.paroOf='';v.paroUnder=''}})});S.chars.forEach(c=>c.tabs.forEach(t=>{if(t.type==='gallery')t.items.forEach(g=>{g.with=(g.with||[]).filter(x=>!ids.has(x))})}));S.chars.forEach(c=>c.relations=c.relations.filter(r=>!ids.has(r.to)));S.worlds.forEach(w=>w.events.forEach(e=>e.chars=e.chars.filter(x=>!ids.has(x))))}
 const A={
  toggleEdit(){EDIT=!EDIT;try{localStorage.setItem('oc-edit',EDIT?'1':'0')}catch(e){}render()},
  addWorld(){worldForm()},editWorld(d){worldForm(W(d.id))},
