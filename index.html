@@ -836,9 +836,10 @@ function wyBlocks(root){const out=[];let buf='';const push=s=>{s=s.replace(/^\n+
   if(t==='UL'||t==='OL'){const s=[...c.children].map(li=>wyInline(li).replace(/\n/g,' ').trim()).filter(Boolean);if(s.length)out.push(s.map(x=>'- '+x).join('\n'));return}
   if(c.querySelector('.wf,.wt,blockquote,ul,ol,hr,h3,p,div')){const s=wyBlocks(c);if(s)out.push(s);return}
   push(wyInline(c))});fl();return out.join('\n\n')}
-function wySync(ed){const t=ed._ta;if(!t)return;const v=wyBlocks(ed);if(t.value!==v){t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}))}}
+function wyTail(ed){[ed,...ed.querySelectorAll('.wf-b,.wt-p')].forEach(box=>{const l=box.lastElementChild;const blank=l&&/^(P|DIV)$/.test(l.tagName)&&!l.classList.length&&!l.textContent.trim()&&!l.querySelector('img');if(!blank){const p=document.createElement('p');p.innerHTML='<br>';box.appendChild(p)}})}
+function wySync(ed){wyTail(ed);const t=ed._ta;if(!t)return;const v=wyBlocks(ed);if(t.value!==v){t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}))}}
 function wyMount(t){try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}const ed=document.createElement('div');ed.className='wy prose';ed.contentEditable='true';ed.spellcheck=false;ed._ta=t;ed.innerHTML=wyFromMd(t.value);ed.dataset.ph=t.placeholder||'';
- const rows=+t.getAttribute('rows')||4;ed.style.minHeight=Math.max(3,rows)*1.75+'em';t.hidden=true;t.style.display='none';t.after(ed);
+ const rows=+t.getAttribute('rows')||4;ed.style.minHeight=Math.max(3,rows)*1.75+'em';t.hidden=true;t.style.display='none';t.after(ed);wyTail(ed);
  ed.addEventListener('input',()=>wySync(ed));
  ed.addEventListener('paste',e=>{if(e.target.tagName==='INPUT')return;e.preventDefault();const cd=e.clipboardData||window.clipboardData;const fs=[...(cd.files||[])].filter(f=>/^image\//.test(f.type));if(!fs.length&&cd.items)[...cd.items].forEach(it=>{if(it.kind==='file'&&/^image\//.test(it.type)){const f=it.getAsFile();if(f)fs.push(f)}});if(fs.length){wyAddFiles(ed,fs);return}const s=cd.getData('text/plain');document.execCommand('insertText',false,s)});
  ed.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();e.stopPropagation()}});
